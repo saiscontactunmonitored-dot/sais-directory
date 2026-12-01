@@ -1549,9 +1549,11 @@
         return window.location.origin + window.location.pathname;
       }
 
-      // Use a query-string URL so GitHub Pages does not look for a
-      // physical /business/.../ folder and return its 404 page.
-      return window.location.origin + '/?business=' + encodeURIComponent(businessId);
+      // Each listing has its own permanent page URL.
+      var slug = slugifyBusinessValue(businessName);
+      return window.location.origin + '/business/' +
+        encodeURIComponent(businessId.toLowerCase()) +
+        (slug ? '-' + slug : '') + '/';
     }
 
     // If someone opens a URL containing ?business=SAIS-XXXX,
