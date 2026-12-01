@@ -1549,11 +1549,9 @@
         return window.location.origin + window.location.pathname;
       }
 
-      var idSlug = slugifyBusinessValue(businessId);
-      var nameSlug = slugifyBusinessValue(businessName);
-      var slug = idSlug + (nameSlug ? '-' + nameSlug : '');
-
-      return window.location.origin + '/business/' + encodeURIComponent(slug) + '/';
+      // Use a query-string URL so GitHub Pages does not look for a
+      // physical /business/.../ folder and return its 404 page.
+      return window.location.origin + '/?business=' + encodeURIComponent(businessId);
     }
 
     // If someone opens a URL containing ?business=SAIS-XXXX,
