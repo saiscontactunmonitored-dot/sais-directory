@@ -3,20 +3,125 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Opening SAIS business listing</title>
-  <script>
-    (function () {
-      var match = window.location.pathname.match(/^\/business\/(sais-\d+)(?:-[^/]*)?\/?$/i);
-      if (match) {
-        window.location.replace('/?business=' + encodeURIComponent(match[1]));
-      } else {
-        window.location.replace('/');
-      }
-    })();
-  </script>
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#ffffff">
+  <title>Business listing | Somerset Animal Information Services</title>
+  <style>
+    :root{--ink:#172033;--muted:#64748b;--line:#e2e8f0;--blue:#245b91;--pale:#f1f6fb;--white:#fff}
+    *{box-sizing:border-box}
+    body{margin:0;background:#f3f6fa;color:var(--ink);font:16px/1.6 Arial,Helvetica,sans-serif}
+    header{background:#fff;border-bottom:1px solid var(--line);padding:18px 22px}
+    .brand{max-width:980px;margin:auto;font-weight:800;font-size:19px;color:var(--ink);text-decoration:none}
+    .brand span{display:block;color:var(--blue);font-size:11px;letter-spacing:2px;text-transform:uppercase}
+    main{max-width:900px;margin:38px auto;padding:0 18px}
+    .back{display:inline-block;margin-bottom:18px;color:var(--blue);font-weight:700;text-decoration:none}
+    .card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 8px 28px rgba(15,23,42,.07)}
+    .hero{padding:30px 32px;background:linear-gradient(135deg,#edf4fb,#fff);border-bottom:1px solid var(--line)}
+    .category{display:inline-block;padding:5px 11px;border-radius:30px;background:#e4eef8;color:#245b91;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.7px}
+    h1{font-size:clamp(26px,5vw,38px);line-height:1.2;margin:14px 0 7px}
+    .location{color:var(--muted);margin:0}
+    .body{padding:28px 32px}
+    .description{white-space:pre-line;margin:0 0 25px}
+    h2{font-size:18px;margin:26px 0 12px}
+    .details{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+    .detail{padding:14px;background:#f8fafc;border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}
+    .detail strong{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px}
+    a{color:var(--blue)}
+    .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+    .button{display:inline-block;padding:11px 16px;border-radius:9px;background:var(--blue);color:white;text-decoration:none;font-weight:700}
+    .button.secondary{background:#edf2f7;color:var(--ink)}
+    .status{text-align:center;padding:50px 20px;color:var(--muted)}
+    footer{text-align:center;color:var(--muted);font-size:13px;padding:28px 16px}
+    @media(max-width:600px){.hero,.body{padding:23px 20px}main{margin:22px auto}}
+  </style>
 </head>
 <body>
-  <p>Opening the SAIS business listing…</p>
-  <p><a href="/">Return to the SAIS directory</a></p>
+  <header><a class="brand" href="/">Somerset Animal Information Services<span>Animal Business Directory</span></a></header>
+  <main>
+    <a class="back" href="/">← Back to the SAIS directory</a>
+    <section class="card" id="listing">
+      <div class="status" id="status">Loading business details…</div>
+    </section>
+  </main>
+  <footer>Somerset Animal Information Services · Free animal business directory</footer>
+<script>
+(function(){
+  'use strict';
+  var API = "https://script.google.com/macros/s/AKfycbzk8c1UV6PT-SvZho7QAbBQjjV0HLoQk6s-FUX3SkIQbVN3khrLjZBjmZ2zfUmlQgUP/exec";
+  var path = window.location.pathname;
+  var match = path.match(/^\\/business\\/(sais-\\d+)(?:-[^/]*)?\\/?$/i);
+  var listing = document.getElementById('listing');
+  var id = match ? match[1].toLowerCase() : '';
+  function esc(value){return String(value == null ? '' : value).replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];});}
+  function get(b,names){
+    var keys=Object.keys(b||{});
+    for(var i=0;i<names.length;i++){
+      for(var j=0;j<keys.length;j++){
+        if(keys[j].toLowerCase().trim()===names[i].toLowerCase() && String(b[keys[j]]||'').trim()) return String(b[keys[j]]).trim();
+      }
+    }
+    return '';
+  }
+  function detail(label,value,href){
+    if(!value)return '';
+    var shown=esc(value);
+    if(href) shown='<a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+shown+'</a>';
+    return '<div class="detail"><strong>'+esc(label)+'</strong>'+shown+'</div>';
+  }
+  function showError(message){
+    listing.innerHTML='<div class="status"><h1>Business listing unavailable</h1><p>'+esc(message)+'</p><p><a href="/">Return to the SAIS directory</a></p></div>';
+  }
+  if(!id){showError('We could not identify this business listing.');return;}
+  var callback='saisBusinessPage_'+Date.now()+'_'+Math.floor(Math.random()*100000);
+  var script=document.createElement('script');
+  var timer=setTimeout(function(){cleanup();showError('The business details could not be loaded. Please try again shortly.');},20000);
+  function cleanup(){clearTimeout(timer);if(script.parentNode)script.parentNode.removeChild(script);try{delete window[callback];}catch(e){window[callback]=undefined;}}
+  window[callback]=function(data){
+    cleanup();
+    var businesses=Array.isArray(data)?data:(data&&Array.isArray(data.businesses)?data.businesses:(data&&Array.isArray(data.data)?data.data:[]));
+    var b=businesses.find(function(item){return get(item,['Business ID','BusinessID','SAIS ID','ID']).toLowerCase()===id;});
+    if(!b){showError('This business could not be found in the active directory.');return;}
+    var name=get(b,['Business Name','Name','Business'])||'Animal Business';
+    var category=get(b,['Category','Category Name','Type']);
+    var subcategory=get(b,['Subcategory']);
+    var location=get(b,['Area / Town','Location','Town','Area']);
+    var postcode=get(b,['Postcode']);
+    var address=get(b,['Address','Full Address']);
+    var description=get(b,['Description','Services','About','Details']);
+    var phone=get(b,['Phone','Telephone','Contact Number','Mobile']);
+    var email=get(b,['Email','Email Address','Contact Email']);
+    var website=get(b,['Website','Web','URL','Link']);
+    var facebook=get(b,['Facebook']);
+    var instagram=get(b,['Instagram']);
+    var image=get(b,['Image URL']);
+    var fullLocation=[location,postcode].filter(Boolean).join(' · ');
+    var websiteUrl=website?( /^https?:\\/\\//i.test(website)?website:'https://'+website):'';
+    document.title=name+' | SAIS Animal Business Directory';
+    var descriptionMeta=document.querySelector('meta[name="description"]');
+    if(descriptionMeta)descriptionMeta.content='Find '+name+' in the SAIS animal business directory. '+(description||'');
+    var imageHtml=image?'<img src="'+esc(image)+'" alt="'+esc(name)+'" style="display:block;width:100%;max-height:340px;object-fit:cover;background:#f1f5f9">':'';
+    var contacts='';
+    contacts+=detail('Telephone',phone,phone?'tel:'+phone:'');
+    contacts+=detail('Email',email,email?'mailto:'+email:'');
+    contacts+=detail('Website',website,websiteUrl);
+    contacts+=detail('Facebook',facebook,facebook?( /^https?:\\/\\//i.test(facebook)?facebook:'https://'+facebook):'');
+    contacts+=detail('Instagram',instagram,instagram?( /^https?:\\/\\//i.test(instagram)?instagram:'https://'+instagram):'');
+    var addressText=[address,fullLocation].filter(Boolean).join(', ');
+    listing.innerHTML=imageHtml+
+      '<div class="hero">'+(category?'<span class="category">'+esc(category)+'</span>':'')+
+      '<h1>'+esc(name)+'</h1>'+
+      '<p class="location">'+(fullLocation?'📍 '+esc(fullLocation):'')+'</p>'+
+      (subcategory?'<p class="location">'+esc(subcategory)+'</p>':'')+'</div>'+
+      '<div class="body">'+(description?'<h2>About this business</h2><p class="description">'+esc(description)+'</p>':'')+
+      (addressText?'<h2>Location</h2><p>'+esc(addressText)+'</p>':'')+
+      (contacts?'<h2>Contact and website</h2><div class="details">'+contacts+'</div>':'')+
+      '<div class="actions">'+(websiteUrl?'<a class="button" href="'+esc(websiteUrl)+'" target="_blank" rel="noopener noreferrer">Visit website ↗</a>':'')+
+      '<a class="button secondary" href="/">Browse all SAIS businesses</a></div></div>';
+  };
+  script.onerror=function(){cleanup();showError('We could not connect to the SAIS directory service.');};
+  script.src=API+'?callback='+encodeURIComponent(callback)+'&_='+Date.now();
+  document.head.appendChild(script);
+})();
+</script>
 </body>
 </html>
