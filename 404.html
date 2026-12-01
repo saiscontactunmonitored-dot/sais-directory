@@ -49,7 +49,7 @@
   'use strict';
   var API = "https://script.google.com/macros/s/AKfycbzk8c1UV6PT-SvZho7QAbBQjjV0HLoQk6s-FUX3SkIQbVN3khrLjZBjmZ2zfUmlQgUP/exec";
   var path = window.location.pathname;
-  var match = path.match(/^\\/business\\/(sais-\\d+)(?:-[^/]*)?\\/?$/i);
+  var match = path.match(/^\/business\/(sais-\d+)(?:-[^/]*)?\/?$/i);
   var listing = document.getElementById('listing');
   var id = match ? match[1].toLowerCase() : '';
   function esc(value){return String(value == null ? '' : value).replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];});}
@@ -95,7 +95,7 @@
     var instagram=get(b,['Instagram']);
     var image=get(b,['Image URL']);
     var fullLocation=[location,postcode].filter(Boolean).join(' · ');
-    var websiteUrl=website?( /^https?:\\/\\//i.test(website)?website:'https://'+website):'';
+    var websiteUrl=website?( /^https?:\/\//i.test(website)?website:'https://'+website):'';
     document.title=name+' | SAIS Animal Business Directory';
     var descriptionMeta=document.querySelector('meta[name="description"]');
     if(descriptionMeta)descriptionMeta.content='Find '+name+' in the SAIS animal business directory. '+(description||'');
@@ -104,8 +104,8 @@
     contacts+=detail('Telephone',phone,phone?'tel:'+phone:'');
     contacts+=detail('Email',email,email?'mailto:'+email:'');
     contacts+=detail('Website',website,websiteUrl);
-    contacts+=detail('Facebook',facebook,facebook?( /^https?:\\/\\//i.test(facebook)?facebook:'https://'+facebook):'');
-    contacts+=detail('Instagram',instagram,instagram?( /^https?:\\/\\//i.test(instagram)?instagram:'https://'+instagram):'');
+    contacts+=detail('Facebook',facebook,facebook?( /^https?:\/\//i.test(facebook)?facebook:'https://'+facebook):'');
+    contacts+=detail('Instagram',instagram,instagram?( /^https?:\/\//i.test(instagram)?instagram:'https://'+instagram):'');
     var addressText=[address,fullLocation].filter(Boolean).join(', ');
     listing.innerHTML=imageHtml+
       '<div class="hero">'+(category?'<span class="category">'+esc(category)+'</span>':'')+
