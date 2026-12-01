@@ -1352,7 +1352,7 @@
 
   <script>
     // Live Google Apps Script Endpoint URL
-    var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwp1uTbGjMH04E02rRG5SwMyemBCIzeJGr1wzYUU2zEohg2IeT0TQzUFIqE6CBfrDyv/exec';
+    var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzk8c1UV6PT-SvZho7QAbBQjjV0HLoQk6s-FUX3SkIQbVN3khrLjZBjmZ2zfUmlQgUP/exec';
 
     var allBusinesses = [];
     var filteredBusinesses = [];
@@ -1577,45 +1577,67 @@
       }
     }
 
+    function fetchDirectoryJSONP() {
+      return new Promise(function(resolve, reject) {
+        var callbackName = 'saisDirectoryCallback_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        var script = document.createElement('script');
+        var finished = false;
+        var timeout = setTimeout(function() {
+          cleanup();
+          reject(new Error('Directory connection timed out. Please try again.'));
+        }, 20000);
+
+        function cleanup() {
+          if (finished) return;
+          finished = true;
+          clearTimeout(timeout);
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try { delete window[callbackName]; } catch (e) { window[callbackName] = undefined; }
+        }
+
+        window[callbackName] = function(data) {
+          cleanup();
+          resolve(data);
+        };
+
+        script.onerror = function() {
+          cleanup();
+          reject(new Error('Could not connect to the SAIS directory service.'));
+        };
+
+        script.src = APPS_SCRIPT_URL + '?callback=' + encodeURIComponent(callbackName) + '&_=' + Date.now();
+        document.head.appendChild(script);
+      });
+    }
+
     async function fetchDirectoryData() {
-      var cacheKey = 'sais_directory_cache_v3';
-      var cachedTimeKey = 'sais_directory_time_v3';
-      var cachedData = localStorage.getItem(cacheKey);
-      var cachedTime = localStorage.getItem(cachedTimeKey);
+      var cacheKey = 'sais_directory_cache_v4';
+      var cachedTimeKey = 'sais_directory_time_v4';
+      var cachedData = localStorage.getItem(cacheKey) || localStorage.getItem('sais_directory_cache_v3');
       var now = new Date().getTime();
 
-      if (cachedData && cachedTime && (now - cachedTime < 3600000)) {
-        try {
-          var parsedCache = JSON.parse(cachedData);
-          allBusinesses = Array.isArray(parsedCache) ? parsedCache : (parsedCache.businesses || []);
-          if (allBusinesses.length > 0) {
-            initDirectory();
-            return;
-          }
-        } catch (e) {}
-      }
-
       try {
-        var response = await fetch(APPS_SCRIPT_URL);
-        if (!response.ok) throw new Error('Network response was not ok');
-        var data = await response.json();
-        
+        // JSONP avoids browser CORS restrictions on Google Apps Script redirects.
+        var data = await fetchDirectoryJSONP();
+
         if (Array.isArray(data)) {
           allBusinesses = data;
         } else if (data && Array.isArray(data.businesses)) {
           allBusinesses = data.businesses;
         } else if (data && Array.isArray(data.data)) {
           allBusinesses = data.data;
+        } else if (data && data.status === 'error') {
+          throw new Error(data.message || 'The directory service returned an error.');
         } else {
-          throw new Error('Invalid data structure received');
+          throw new Error('The directory service returned an unexpected response.');
         }
 
         if (allBusinesses.length > 0) {
           localStorage.setItem(cacheKey, JSON.stringify(allBusinesses));
-          localStorage.setItem(cachedTimeKey, now);
+          localStorage.setItem(cachedTimeKey, String(now));
           initDirectory();
         } else {
-          throw new Error('No business records found in the spreadsheet.');
+          throw new Error('No active business records were returned by the directory.');
         }
       } catch (err) {
         if (cachedData) {
@@ -1626,9 +1648,9 @@
               initDirectory();
               return;
             }
-          } catch (e2) {}
+          } catch (e) {}
         }
-        showError(err.message);
+        showError(err.message || 'The directory could not be loaded. Please try again.');
       }
     }
 
