@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Opening SAIS business listing</title>
+  <script>
+    (function () {
+      var match = window.location.pathname.match(/^\/business\/(sais-\d+)(?:-[^/]*)?\/?$/i);
+      if (match) {
+        window.location.replace('/?business=' + encodeURIComponent(match[1]));
+      } else {
+        window.location.replace('/');
+      }
+    })();
+  </script>
+</head>
+<body>
+  <p>Opening the SAIS business listing…</p>
+  <p><a href="/">Return to the SAIS directory</a></p>
+</body>
+</html>
