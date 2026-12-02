@@ -57,13 +57,19 @@ def main():
     ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     urls = [e.text.strip() for e in sitemap.findall(".//sm:loc", ns) if e.text]
     business_urls = [u for u in urls if "/business/" in u]
-    expected = {field(b, "Directory Link", "Directory URL", "Listing URL").rstrip("/") for b in active if field(b, "Directory Link", "Directory URL", "Listing URL")}
     actual = {u.rstrip("/") for u in business_urls}
     if len(business_urls) != len(active):
         raise RuntimeError(f"Sitemap has {len(business_urls)} business URLs but Apps Script has {len(active)} active records")
-    missing = expected - actual
-    if missing:
-        raise RuntimeError("Active listings missing from sitemap: " + ", ".join(sorted(missing)[:8]))
+
+    # Spreadsheet Directory Link values can retain older slugs. Verify
+    # generated pages by their stable SAIS Business ID instead of comparing
+    # those legacy links literally with the current canonical sitemap URLs.
+    missing_ids = [
+        bid for bid in ids
+        if not any(f"/{bid.lower()}-" in url.lower() or url.lower().endswith(f"/{bid.lower()}") for url in actual)
+    ]
+    if missing_ids:
+        raise RuntimeError("Active Business IDs missing from sitemap: " + ", ".join(missing_ids[:8]))
 
     # Check homepage, interactive search/filter controls, live results and a sample of business pages.
     with sync_playwright() as p:
