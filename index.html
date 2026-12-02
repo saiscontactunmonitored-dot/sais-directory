@@ -771,9 +771,13 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
       background: rgba(10, 24, 48, 0.58);
       backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      box-sizing: border-box;
     }
 
     .seasonal-greeting-overlay.is-visible {
@@ -782,10 +786,15 @@
 
     .seasonal-greeting-card {
       position: relative;
-      width: 100%;
-      max-width: 460px;
-      overflow: hidden;
+      width: min(100%, 460px);
+      max-height: calc(100vh - 28px);
+      max-height: calc(100dvh - 28px);
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
       border: 1px solid rgba(255, 255, 255, 0.7);
+      box-sizing: border-box;
       border-radius: 18px;
       background: #ffffff;
       box-shadow: 0 24px 70px rgba(4, 18, 43, 0.28);
@@ -904,10 +913,30 @@
       background: #102c50;
     }
 
-    @media (max-width: 480px) {
-      .seasonal-greeting-overlay { padding: 14px; }
-      .seasonal-greeting-top { padding: 30px 22px 26px; }
-      .seasonal-greeting-body { padding: 22px 22px 24px; }
+    @media (max-width: 600px) {
+      .seasonal-greeting-overlay { padding: 12px; }
+      .seasonal-greeting-card { width: 100%; max-width: 460px; border-radius: 16px; }
+      .seasonal-greeting-top { padding: 30px 20px 24px; }
+      .seasonal-greeting-body { padding: 21px 20px 23px; }
+      .seasonal-greeting-body p { font-size: .9rem; line-height: 1.65; }
+      .seasonal-greeting-close { top: 9px; right: 9px; width: 36px; height: 36px; }
+    }
+
+    /* Short screens and landscape phones */
+    @media (max-height: 620px) {
+      .seasonal-greeting-overlay { align-items: flex-start; padding-top: 10px; padding-bottom: 10px; }
+      .seasonal-greeting-top { padding-top: 22px; padding-bottom: 18px; }
+      .seasonal-greeting-snow { margin-bottom: 7px; font-size: 1.2rem; }
+      .seasonal-greeting-top h2 { font-size: clamp(1.55rem, 5vw, 2rem); }
+      .seasonal-greeting-rule { margin-top: 12px; }
+      .seasonal-greeting-body { padding-top: 16px; padding-bottom: 18px; }
+      .seasonal-greeting-body p { line-height: 1.5; }
+      .seasonal-greeting-dismiss { margin-top: 14px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .seasonal-greeting-close,
+      .seasonal-greeting-dismiss { transition: none; }
     }
 
     /* PWA INSTALL BANNER / POPUP */
