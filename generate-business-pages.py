@@ -1102,6 +1102,41 @@ def fetch_businesses() -> list[dict]:
             "Nothing was generated, to protect the existing published pages."
         )
 
+    # Every active listing must have a unique SAIS ID. Do not silently
+    # skip records or generate ambiguous URLs if the Sheet/API is malformed.
+    business_ids = [
+        business_id(business).strip().upper()
+        for business in active_businesses
+    ]
+
+    missing_ids = [
+        business_name(business)
+        for business in active_businesses
+        if not business_id(business).strip()
+    ]
+
+    if missing_ids:
+        raise RuntimeError(
+            "Active businesses are missing a Business ID: "
+            + ", ".join(missing_ids[:10])
+            + ". Existing published pages have been left untouched."
+        )
+
+    seen_ids = set()
+    duplicate_ids = set()
+
+    for bid in business_ids:
+        if bid in seen_ids:
+            duplicate_ids.add(bid)
+        seen_ids.add(bid)
+
+    if duplicate_ids:
+        raise RuntimeError(
+            "Duplicate active Business IDs found: "
+            + ", ".join(sorted(duplicate_ids))
+            + ". Existing published pages have been left untouched."
+        )
+
     return active_businesses
 
 
@@ -2234,32 +2269,61 @@ def generate() -> None:
             )
 
         # ----------------------------------------------------
-        # Replace generated business pages
-        # ----------------------------------------------------
-
-        if BUSINESS_DIR.exists():
-
-            shutil.rmtree(
-                BUSINESS_DIR
-            )
-
-        shutil.move(
-            str(temp_business_dir),
-            str(BUSINESS_DIR)
-        )
-
-        # ----------------------------------------------------
-        # Generate sitemap
+        # Prepare sitemap before touching the live output
         # ----------------------------------------------------
 
         sitemap_content = create_sitemap(
             sitemap_urls
         )
 
-        SITEMAP_FILE.write_text(
+        temp_sitemap_file = temp_dir / "sitemap.xml"
+
+        temp_sitemap_file.write_text(
             sitemap_content,
             encoding="utf-8"
         )
+
+        # ----------------------------------------------------
+        # Safely replace business pages and sitemap
+        # ----------------------------------------------------
+        # Keep backups until both replacements succeed. If either
+        # operation fails, restore the previous live directory/sitemap.
+        backup_business_dir = temp_dir / "business-backup"
+        backup_sitemap_file = temp_dir / "sitemap-backup.xml"
+
+        business_backed_up = False
+        sitemap_backed_up = False
+
+        try:
+
+            if BUSINESS_DIR.exists():
+                BUSINESS_DIR.replace(backup_business_dir)
+                business_backed_up = True
+
+            if SITEMAP_FILE.exists():
+                SITEMAP_FILE.replace(backup_sitemap_file)
+                sitemap_backed_up = True
+
+            temp_business_dir.replace(BUSINESS_DIR)
+            temp_sitemap_file.replace(SITEMAP_FILE)
+
+        except Exception:
+
+            # Remove any partial new output.
+            if BUSINESS_DIR.exists():
+                shutil.rmtree(BUSINESS_DIR)
+
+            if SITEMAP_FILE.exists():
+                SITEMAP_FILE.unlink()
+
+            # Restore the previous live output.
+            if business_backed_up and backup_business_dir.exists():
+                backup_business_dir.replace(BUSINESS_DIR)
+
+            if sitemap_backed_up and backup_sitemap_file.exists():
+                backup_sitemap_file.replace(SITEMAP_FILE)
+
+            raise
 
         print()
 
