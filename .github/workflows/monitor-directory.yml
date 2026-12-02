@@ -2,6 +2,10 @@ name: SAIS Directory Live Monitoring
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/monitor_directory.py'
+      - '.github/workflows/monitor-directory.yml'
   schedule:
     - cron: '37 * * * *'
 
