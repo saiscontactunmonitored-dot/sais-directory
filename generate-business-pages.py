@@ -53,7 +53,7 @@ from urllib.request import Request, urlopen
 
 API_URL = (
     "https://script.google.com/macros/s/"
-    "AKfycbzqHFo7Ea2Kp_YfkinmcVUgJ8mCRC3oOQqRoDVNB_0zpI3Rv6ZfdghGMdBVlYcTNTvV/"
+    "AKfycbzk8c1UV6PT-SvZho7QAbBQjjV0HLoQk6s-FUX3SkIQbVN3khrLjZBjmZ2zfUmlQgUP/"
     "exec"
 )
 
