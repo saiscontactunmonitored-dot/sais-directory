@@ -20,11 +20,32 @@ def get(url):
 
 def main():
     data = json.loads(get(API))
-    if data.get("status") != "success" or not isinstance(data.get("businesses"), list):
-        raise RuntimeError("Apps Script response is not a successful businesses payload")
-    records = data["businesses"]
-    active = [b for b in records if str(b.get("Active", "")).strip().lower() in {"yes", "true", "1", "active"}]
-    ids = [str(b.get("Business ID", "")).strip().upper() for b in active]
+    # Match the generator's accepted Apps Script response formats:
+    # a raw list, or an object containing "businesses" or "data".
+    if isinstance(data, list):
+        records = data
+    elif isinstance(data, dict):
+        status = str(data.get("status", "")).strip().lower()
+        if status and status not in {"success", "ok"}:
+            raise RuntimeError(f"Apps Script reported status: {status}")
+        records = data.get("businesses") or data.get("data") or []
+    else:
+        records = []
+    if not isinstance(records, list) or not records:
+        preview = json.dumps(data, ensure_ascii=False)[:400]
+        raise RuntimeError(f"Apps Script response contains no business records. Response: {preview}")
+
+    def field(record, *names):
+        normalise = lambda value: "".join(ch for ch in str(value).lower() if ch.isalnum())
+        lookup = {normalise(k): v for k, v in record.items()}
+        for name in names:
+            value = lookup.get(normalise(name))
+            if value is not None and str(value).strip():
+                return str(value).strip()
+        return ""
+
+    active = [b for b in records if isinstance(b, dict) and field(b, "Active").lower() in {"yes", "true", "1", "active"}]
+    ids = [field(b, "Business ID", "BusinessID", "SAIS ID", "ID").upper() for b in active]
     if not active:
         raise RuntimeError("Apps Script returned zero active listings")
     if any(not x for x in ids):
@@ -36,7 +57,7 @@ def main():
     ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     urls = [e.text.strip() for e in sitemap.findall(".//sm:loc", ns) if e.text]
     business_urls = [u for u in urls if "/business/" in u]
-    expected = {str(b.get("Directory Link", "")).strip().rstrip("/") for b in active}
+    expected = {field(b, "Directory Link", "Directory URL", "Listing URL").rstrip("/") for b in active if field(b, "Directory Link", "Directory URL", "Listing URL")}
     actual = {u.rstrip("/") for u in business_urls}
     if len(business_urls) != len(active):
         raise RuntimeError(f"Sitemap has {len(business_urls)} business URLs but Apps Script has {len(active)} active records")
