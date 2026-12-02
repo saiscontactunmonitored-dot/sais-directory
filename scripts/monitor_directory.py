@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Hourly live health checks for the SAIS directory."""
+import json
+import os
+import sys
+import urllib.request
+import xml.etree.ElementTree as ET
+from urllib.parse import urlparse
+from playwright.sync_api import sync_playwright
+
+BASE = "https://directory.somersetanimalinformationservices.com"
+API = "https://script.google.com/macros/s/AKfycbzk8c1UV6PT-SvZho7QAbBQjjV0HLoQk6s-FUX3SkIQbVN3khrLjZBjmZ2zfUmlQgUP/exec"
+
+def get(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "SAIS-Directory-Monitor/1.0"})
+    with urllib.request.urlopen(req, timeout=30) as response:
+        if response.status != 200:
+            raise RuntimeError(f"{url} returned HTTP {response.status}")
+        return response.read().decode("utf-8")
+
+def main():
+    data = json.loads(get(API))
+    if data.get("status") != "success" or not isinstance(data.get("businesses"), list):
+        raise RuntimeError("Apps Script response is not a successful businesses payload")
+    records = data["businesses"]
+    active = [b for b in records if str(b.get("Active", "")).strip().lower() in {"yes", "true", "1", "active"}]
+    ids = [str(b.get("Business ID", "")).strip().upper() for b in active]
+    if not active:
+        raise RuntimeError("Apps Script returned zero active listings")
+    if any(not x for x in ids):
+        raise RuntimeError("At least one active listing has no Business ID")
+    if len(ids) != len(set(ids)):
+        raise RuntimeError("Duplicate active Business IDs in Apps Script response")
+
+    sitemap = ET.fromstring(get(BASE + "/sitemap.xml"))
+    ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+    urls = [e.text.strip() for e in sitemap.findall(".//sm:loc", ns) if e.text]
+    business_urls = [u for u in urls if "/business/" in u]
+    expected = {str(b.get("Directory Link", "")).strip().rstrip("/") for b in active}
+    actual = {u.rstrip("/") for u in business_urls}
+    if len(business_urls) != len(active):
+        raise RuntimeError(f"Sitemap has {len(business_urls)} business URLs but Apps Script has {len(active)} active records")
+    missing = expected - actual
+    if missing:
+        raise RuntimeError("Active listings missing from sitemap: " + ", ".join(sorted(missing)[:8]))
+
+    # Check homepage, interactive search/filter controls, live results and a sample of business pages.
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page()
+        response = page.goto(BASE + "/", wait_until="networkidle", timeout=60000)
+        if not response or response.status != 200:
+            raise RuntimeError(f"Homepage did not return HTTP 200 (got {response.status if response else 'no response'})")
+        for selector in ["#search", "#categoryFilter", "#locationFilter", "#clearButton", "#directoryGrid"]:
+            if page.locator(selector).count() != 1:
+                raise RuntimeError(f"Homepage missing expected control: {selector}")
+        page.wait_for_function("document.querySelector('#directoryGrid') && document.querySelector('#directoryGrid').children.length > 0", timeout=45000)
+        initial_count = page.locator("#directoryGrid .business-card").count()
+        if initial_count == 0:
+            # Keep compatibility with card class changes; ensure at least one visible listing card.
+            initial_count = page.locator("#directoryGrid").locator("> *").count()
+        if initial_count == 0:
+            raise RuntimeError("Directory loaded but no business cards appeared")
+
+        page.locator("#search").fill("sais-monitor-no-match-928374")
+        page.wait_for_timeout(700)
+        if page.locator("#directoryGrid").locator("> *").count() != 0 and page.locator("#emptyState").is_hidden():
+            raise RuntimeError("Search did not filter the directory to no results")
+        page.locator("#clearButton").click()
+        page.wait_for_timeout(500)
+        if page.locator("#directoryGrid").locator("> *").count() == 0:
+            raise RuntimeError("Clear filters did not restore directory results")
+        if page.locator("#categoryFilter option").count() < 2:
+            raise RuntimeError("Category filter has no populated categories")
+        browser.close()
+
+    sample = list(dict.fromkeys(business_urls))[:10]
+    for url in sample:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "SAIS-Directory-Monitor/1.0"}), timeout=30) as response:
+            if response.status != 200:
+                raise RuntimeError(f"Business page failed: {url} HTTP {response.status}")
+            body = response.read(5000).decode("utf-8", errors="replace")
+            if "<html" not in body.lower():
+                raise RuntimeError(f"Business page does not look like HTML: {url}")
+
+    print(f"MONITOR OK: {len(records)} total API records; {len(active)} active; {len(records)-len(active)} inactive.")
+    print(f"MONITOR OK: {len(business_urls)} business URLs in sitemap; homepage/search/filters/clear tested; {len(sample)} business pages returned HTTP 200.")
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as exc:
+        print(f"MONITOR FAILED: {exc}", file=sys.stderr)
+        raise
