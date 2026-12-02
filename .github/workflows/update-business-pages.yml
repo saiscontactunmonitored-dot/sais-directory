@@ -7,7 +7,7 @@ on:
       - 'generate-business-pages.py'
       - '.github/workflows/update-business-pages.yml'
   schedule:
-    - cron: '0 * * * *'
+    - cron: '17 * * * *'
 
 concurrency:
   group: sais-business-page-generation
