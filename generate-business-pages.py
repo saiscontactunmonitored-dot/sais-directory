@@ -1061,11 +1061,48 @@ def fetch_businesses() -> list[dict]:
         )
     ]
 
+    # The Google Sheet is the source of truth. Only publish records
+    # explicitly marked Active = Yes. Fail safely if the API schema
+    # unexpectedly stops returning the Active column, rather than
+    # accidentally removing every published business page.
+    active_values = [
+        get_val(business, ["Active"])
+        for business in clean
+    ]
+
+    if clean and not any(value for value in active_values):
+        raise RuntimeError(
+            "The Apps Script response did not contain any Active values. "
+            "Nothing was generated, to protect the existing published pages."
+        )
+
+    active_businesses = [
+        business
+        for business, active_value in zip(clean, active_values)
+        if active_value.strip().lower() in {"yes", "true", "1", "active"}
+    ]
+
+    inactive_count = len(clean) - len(active_businesses)
+
     print(
-        f"Found {len(clean)} businesses."
+        f"Found {len(clean)} total business records."
     )
 
-    return clean
+    print(
+        f"Active businesses to publish: {len(active_businesses)}."
+    )
+
+    print(
+        f"Inactive businesses excluded: {inactive_count}."
+    )
+
+    if not active_businesses:
+        raise RuntimeError(
+            "No active businesses were returned. "
+            "Nothing was generated, to protect the existing published pages."
+        )
+
+    return active_businesses
 
 
 # ============================================================
