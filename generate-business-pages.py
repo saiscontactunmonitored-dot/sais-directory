@@ -51,6 +51,7 @@ from urllib.request import Request, urlopen
 # CONFIGURATION
 # ============================================================
 
+# Keep this URL in sync with the live endpoint in index.html.
 API_URL = (
     "https://script.google.com/macros/s/"
     "AKfycbzk8c1UV6PT-SvZho7QAbBQjjV0HLoQk6s-FUX3SkIQbVN3khrLjZBjmZ2zfUmlQgUP/"
