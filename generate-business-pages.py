@@ -40,6 +40,7 @@ import json
 import re
 import shutil
 import tempfile
+import time
 import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
@@ -968,39 +969,55 @@ def fetch_businesses() -> list[dict]:
         },
     )
 
-    try:
+    # Retry temporary Google/network failures before failing the run.
+    # Permanent HTTP errors (such as 403 or 404) fail immediately.
+    raw = None
 
-        with urlopen(
-            request,
-            timeout=60
-        ) as response:
+    for attempt in range(1, 4):
 
-            raw = response.read().decode(
-                "utf-8-sig"
+        try:
+
+            with urlopen(
+                request,
+                timeout=60
+            ) as response:
+
+                raw = response.read().decode(
+                    "utf-8-sig"
+                )
+
+            break
+
+        except HTTPError as exc:
+
+            if exc.code not in {429, 500, 502, 503, 504} or attempt == 3:
+                raise RuntimeError(
+                    "Could not retrieve the SAIS Apps Script data. "
+                    f"HTTP {exc.code}: {exc.reason}\n"
+                    f"URL: {API_URL}"
+                ) from exc
+
+            print(
+                f"Temporary Apps Script HTTP {exc.code}; "
+                f"retrying ({attempt}/3)..."
             )
 
-    except HTTPError as exc:
+        except (URLError, TimeoutError) as exc:
 
-        raise RuntimeError(
-            "Could not retrieve the SAIS Apps Script data. "
-            f"HTTP {exc.code}: {exc.reason}\n"
-            f"URL: {API_URL}"
-        ) from exc
+            if attempt == 3:
+                raise RuntimeError(
+                    "Could not retrieve the SAIS Apps Script data "
+                    "after 3 attempts. "
+                    f"Network error: {exc}\n"
+                    f"URL: {API_URL}"
+                ) from exc
 
-    except URLError as exc:
+            print(
+                f"Temporary Apps Script/network error; "
+                f"retrying ({attempt}/3): {exc}"
+            )
 
-        raise RuntimeError(
-            "Could not retrieve the SAIS Apps Script data. "
-            f"Network error: {exc.reason}\n"
-            f"URL: {API_URL}"
-        ) from exc
-
-    except TimeoutError as exc:
-
-        raise RuntimeError(
-            "The SAIS Apps Script request timed out.\n"
-            f"URL: {API_URL}"
-        ) from exc
+        time.sleep(5 * attempt)
 
     try:
 
