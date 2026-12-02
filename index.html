@@ -762,6 +762,154 @@
       border-top: 1px solid var(--neutral-200);
     }
 
+
+    /* SEASONAL CHRISTMAS GREETING */
+    .seasonal-greeting-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1300;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(10, 24, 48, 0.58);
+      backdrop-filter: blur(4px);
+    }
+
+    .seasonal-greeting-overlay.is-visible {
+      display: flex;
+    }
+
+    .seasonal-greeting-card {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 18px;
+      background: #ffffff;
+      box-shadow: 0 24px 70px rgba(4, 18, 43, 0.28);
+      text-align: center;
+    }
+
+    .seasonal-greeting-top {
+      position: relative;
+      padding: 34px 30px 30px;
+      color: #ffffff;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(255,255,255,.2) 0 1px, transparent 2px),
+        radial-gradient(circle at 82% 28%, rgba(255,255,255,.22) 0 1px, transparent 2px),
+        linear-gradient(145deg, #102c50, #183d68 62%, #244c75);
+      background-size: 42px 42px, 56px 56px, auto;
+    }
+
+    .seasonal-greeting-snow {
+      margin-bottom: 12px;
+      color: #dceafa;
+      font-size: 1.55rem;
+      letter-spacing: .55em;
+    }
+
+    .seasonal-greeting-kicker {
+      margin-bottom: 9px;
+      color: #c8d8eb;
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .19em;
+      text-transform: uppercase;
+    }
+
+    .seasonal-greeting-top h2 {
+      color: #ffffff;
+      font-size: clamp(1.8rem, 6vw, 2.35rem);
+      line-height: 1.15;
+      letter-spacing: -.04em;
+      font-weight: 800;
+    }
+
+    .seasonal-greeting-top h2 span {
+      display: block;
+      margin-top: 5px;
+      color: #dceafa;
+      font-size: .78em;
+      font-weight: 600;
+      letter-spacing: -.02em;
+    }
+
+    .seasonal-greeting-rule {
+      width: 54px;
+      height: 2px;
+      margin: 19px auto 0;
+      background: #c8d8eb;
+      opacity: .9;
+    }
+
+    .seasonal-greeting-body {
+      padding: 25px 30px 28px;
+    }
+
+    .seasonal-greeting-body p {
+      color: #475569;
+      font-size: .94rem;
+      line-height: 1.75;
+    }
+
+    .seasonal-greeting-signoff {
+      margin-top: 15px;
+      color: #183d68;
+      font-size: .82rem;
+      font-weight: 800;
+      letter-spacing: .02em;
+    }
+
+    .seasonal-greeting-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border: 1px solid rgba(255,255,255,.45);
+      border-radius: 50%;
+      background: rgba(255,255,255,.12);
+      color: #ffffff;
+      font-size: 1.15rem;
+      cursor: pointer;
+      transition: background .15s ease;
+    }
+
+    .seasonal-greeting-close:hover,
+    .seasonal-greeting-close:focus-visible {
+      background: rgba(255,255,255,.25);
+      outline: 2px solid rgba(255,255,255,.75);
+      outline-offset: 2px;
+    }
+
+    .seasonal-greeting-dismiss {
+      margin-top: 21px;
+      padding: 10px 25px;
+      border: 0;
+      border-radius: 8px;
+      background: #183d68;
+      color: #ffffff;
+      font-size: .88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .15s ease;
+    }
+
+    .seasonal-greeting-dismiss:hover {
+      background: #102c50;
+    }
+
+    @media (max-width: 480px) {
+      .seasonal-greeting-overlay { padding: 14px; }
+      .seasonal-greeting-top { padding: 30px 22px 26px; }
+      .seasonal-greeting-body { padding: 22px 22px 24px; }
+    }
+
     /* PWA INSTALL BANNER / POPUP */
     .pwa-install-banner {
       position: fixed;
@@ -1280,6 +1428,25 @@
     </div>
   </div>
 
+
+  <!-- CHRISTMAS AND NEW YEAR GREETING -->
+  <div id="seasonalGreeting" class="seasonal-greeting-overlay" aria-hidden="true">
+    <section class="seasonal-greeting-card" role="dialog" aria-modal="true" aria-labelledby="seasonalGreetingTitle" aria-describedby="seasonalGreetingMessage">
+      <div class="seasonal-greeting-top">
+        <button id="seasonalGreetingClose" class="seasonal-greeting-close" type="button" aria-label="Close Christmas greeting">×</button>
+        <div class="seasonal-greeting-snow" aria-hidden="true">✧ ❄ ✧</div>
+        <p class="seasonal-greeting-kicker">Seasonal wishes from SAIS</p>
+        <h2 id="seasonalGreetingTitle">Merry Christmas<span>&amp; Happy New Year</span></h2>
+        <div class="seasonal-greeting-rule"></div>
+      </div>
+      <div class="seasonal-greeting-body">
+        <p id="seasonalGreetingMessage">Thank you to everyone who has supported Somerset Animal Information Services and the animal businesses in our directory throughout 2026. Wishing you and your pets a peaceful Christmas and a happy, healthy 2027.</p>
+        <div class="seasonal-greeting-signoff">Somerset Animal Information Services</div>
+        <button id="seasonalGreetingDismiss" class="seasonal-greeting-dismiss" type="button">Close message</button>
+      </div>
+    </section>
+  </div>
+
   <!-- PWA INSTALL PROMPT POPUP -->
   <div id="pwaInstallBanner" class="pwa-install-banner">
     <div class="pwa-banner-header">
@@ -1402,7 +1569,48 @@
       setupEventListeners();
       setupPWAInstaller();
       setupCookieConsent();
+      setupSeasonalGreeting();
     });
+
+
+    // Christmas greeting is shown once per visitor until dismissed.
+    // It is automatically retired after 2 January 2027.
+    function setupSeasonalGreeting() {
+      var greeting = document.getElementById('seasonalGreeting');
+      var closeButton = document.getElementById('seasonalGreetingClose');
+      var dismissButton = document.getElementById('seasonalGreetingDismiss');
+      var dismissedKey = 'sais_christmas_greeting_2026_dismissed';
+      var now = new Date();
+      var starts = new Date('2026-12-02T00:00:00');
+      var ends = new Date('2027-01-02T23:59:59');
+
+      if (now < starts || now > ends || localStorage.getItem(dismissedKey) === 'yes') {
+        return;
+      }
+
+      function closeGreeting() {
+        greeting.classList.remove('is-visible');
+        greeting.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        localStorage.setItem(dismissedKey, 'yes');
+      }
+
+      closeButton.addEventListener('click', closeGreeting);
+      dismissButton.addEventListener('click', closeGreeting);
+      greeting.addEventListener('click', function(event) {
+        if (event.target === greeting) closeGreeting();
+      });
+      document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape' && greeting.classList.contains('is-visible')) {
+          closeGreeting();
+        }
+      });
+
+      greeting.classList.add('is-visible');
+      greeting.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      closeButton.focus();
+    }
 
     function toggleMenu() {
       hamburgerBtn.classList.toggle('is-active');
