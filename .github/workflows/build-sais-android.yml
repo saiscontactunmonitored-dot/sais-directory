@@ -30,7 +30,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Build debug APK
-        run: gradle assembleDebug
+        run: gradle assembleDebug --warning-mode all
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
