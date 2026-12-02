@@ -2,6 +2,10 @@ name: Update SAIS Business Pages
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'generate-business-pages.py'
+      - '.github/workflows/update-business-pages.yml'
   schedule:
     - cron: '0 3 * * *'
 
