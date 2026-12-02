@@ -7,7 +7,11 @@ on:
       - 'generate-business-pages.py'
       - '.github/workflows/update-business-pages.yml'
   schedule:
-    - cron: '0 3 * * *'
+    - cron: '0 * * * *'
+
+concurrency:
+  group: sais-business-page-generation
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -15,6 +19,7 @@ permissions:
 jobs:
   update-business-pages:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
