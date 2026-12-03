@@ -78,6 +78,30 @@ def main():
         response = page.goto(BASE + "/", wait_until="networkidle", timeout=60000)
         if not response or response.status != 200:
             raise RuntimeError(f"Homepage did not return HTTP 200 (got {response.status if response else 'no response'})")
+
+        # The seasonal greeting is intentionally shown to visitors, but its
+        # full-screen overlay blocks automated clicks on the directory controls.
+        # Dismiss it in this isolated test browser only; do not alter site files.
+        greeting = page.locator("#seasonalGreeting")
+        if greeting.count() and greeting.is_visible():
+            close_controls = greeting.locator("button, [role='button'], .close, .popup-close, .modal-close")
+            dismissed = False
+            for index in range(close_controls.count()):
+                control = close_controls.nth(index)
+                if control.is_visible():
+                    try:
+                        control.click(timeout=3000)
+                        greeting.wait_for(state="hidden", timeout=3000)
+                        dismissed = True
+                        break
+                    except Exception:
+                        pass
+            if not dismissed and greeting.is_visible():
+                # Fallback for a greeting without a detectable close control:
+                # suppress the overlay only in this temporary Playwright page.
+                greeting.evaluate("(element) => { element.style.setProperty('display', 'none', 'important'); element.setAttribute('aria-hidden', 'true'); }")
+            print("MONITOR INFO: Seasonal greeting dismissed in test browser.")
+
         for selector in ["#search", "#categoryFilter", "#locationFilter", "#clearButton", "#directoryGrid"]:
             if page.locator(selector).count() != 1:
                 raise RuntimeError(f"Homepage missing expected control: {selector}")
