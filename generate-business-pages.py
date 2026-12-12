@@ -1342,6 +1342,19 @@ def page_html(
             """
         )
 
+    contact_html = ""
+
+    if contact_buttons:
+        contact_html = f"""
+        <section class="contact-panel" aria-labelledby="contact-business">
+          <h2 id="contact-business">Contact {esc(name)}</h2>
+          <p>Choose the best way to get in touch.</p>
+          <div class="buttons">
+            {''.join(contact_buttons)}
+          </div>
+        </section>
+        """
+
     # --------------------------------------------------------
     # DETAILS
     # --------------------------------------------------------
@@ -1810,17 +1823,37 @@ def page_html(
       white-space: pre-line;
     }}
 
+    .contact-panel {{
+      margin: 24px 0 30px;
+      padding: 20px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--brand-red);
+      border-radius: 12px;
+    }}
+
+    .contact-panel h2 {{
+      margin: 0 0 4px;
+      font-size: 1.15rem;
+    }}
+
+    .contact-panel p {{
+      margin: 0;
+      color: var(--muted);
+      font-size: .94rem;
+    }}
+
     .details {{
       margin-top: 30px;
       border-top: 1px solid var(--border);
     }}
 
     .detail {{
-      padding: 15px 0;
+      padding: 16px 0;
       border-bottom: 1px solid var(--border);
       display: grid;
-      grid-template-columns: 150px 1fr;
-      gap: 15px;
+      grid-template-columns: 140px minmax(0, 1fr);
+      gap: 16px;
       overflow-wrap: anywhere;
     }}
 
@@ -1837,20 +1870,29 @@ def page_html(
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-top: 28px;
+      margin-top: 14px;
     }}
 
     .button {{
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
       background: var(--brand-red);
       color: #ffffff;
       text-decoration: none;
-      padding: 11px 18px;
+      padding: 11px 20px;
       border-radius: 10px;
       font-weight: 700;
       transition:
         background-color .15s ease,
         transform .15s ease;
+    }}
+
+    a:focus-visible,
+    button:focus-visible {{
+      outline: 3px solid #2563eb;
+      outline-offset: 3px;
     }}
 
     .button:hover {{
@@ -1988,17 +2030,24 @@ def page_html(
     @media (max-width: 650px) {{
 
       main {{
-        margin: 25px auto;
+        margin: 22px auto;
+        padding: 0 12px;
       }}
 
       .card {{
-        padding: 23px 20px;
+        padding: 22px 17px;
         border-radius: 14px;
+      }}
+
+      .contact-panel {{
+        padding: 17px 14px;
+        margin: 20px 0 26px;
       }}
 
       .detail {{
         grid-template-columns: 1fr;
         gap: 4px;
+        padding: 13px 0;
       }}
 
       .buttons {{
@@ -2008,6 +2057,7 @@ def page_html(
       .button {{
         text-align: center;
         width: 100%;
+        min-height: 48px;
       }}
 
       .brand {{
@@ -2098,6 +2148,8 @@ def page_html(
       📍 {esc(loc)}
     </div>
 
+    {contact_html}
+
     <section aria-labelledby="about-business">
 
       <h2 id="about-business">
@@ -2119,12 +2171,6 @@ def page_html(
     </div>
 
     {social_html}
-
-    <div class="buttons">
-
-      {''.join(contact_buttons)}
-
-    </div>
 
     <a
       class="back"
