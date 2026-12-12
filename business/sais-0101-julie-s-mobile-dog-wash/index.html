@@ -441,6 +441,80 @@
       font-weight: 600;
     }
 
+    /* Cookie consent banner: matches the main directory. */
+    .cookie-banner {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 1200;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 16px 20px;
+      background: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 -4px 20px rgba(0,0,0,.15);
+      transform: translateY(100%);
+      transition: transform .3s ease;
+    }
+
+    .cookie-banner.is-visible {
+      transform: translateY(0);
+    }
+
+    .cookie-text {
+      max-width: 800px;
+      color: #cbd5e1;
+      font-size: .88rem;
+      line-height: 1.5;
+    }
+
+    .cookie-text a {
+      color: #ffffff;
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
+    .cookie-actions {
+      display: flex;
+      flex-shrink: 0;
+      gap: 10px;
+    }
+
+    .cookie-actions button {
+      padding: 10px 16px;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      font-size: .88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cookie-accept-btn {
+      background: #c82333;
+      border-color: #c82333 !important;
+      color: #ffffff;
+    }
+
+    .cookie-decline-btn {
+      background: transparent;
+      color: #cbd5e1;
+    }
+
+    @media (max-width: 650px) {
+      .cookie-banner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+      }
+
+      .cookie-actions button {
+        flex: 1;
+      }
+    }
+
     @media (max-width: 650px) {
 
       main {
@@ -645,6 +719,59 @@
   </div>
 
 </footer>
+
+<div id="cookieBanner" class="cookie-banner" role="dialog" aria-label="Cookie preferences">
+  <div class="cookie-text">
+    We use analytics cookies to understand how people use the directory. Google Analytics is only enabled if you accept. Read our <a href="../../privacy.html">Privacy Policy</a> for details.
+  </div>
+  <div class="cookie-actions">
+    <button id="cookieAcceptBtn" class="cookie-accept-btn" type="button">Accept analytics</button>
+    <button id="cookieDeclineBtn" class="cookie-decline-btn" type="button">Decline</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  var consentKey = 'sais_cookie_consent';
+  var banner = document.getElementById('cookieBanner');
+  var acceptButton = document.getElementById('cookieAcceptBtn');
+  var declineButton = document.getElementById('cookieDeclineBtn');
+
+  function loadSaisGoogleAnalytics() {
+    if (window.saisGoogleAnalyticsLoaded) return;
+    window.saisGoogleAnalyticsLoaded = true;
+
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function() { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', 'G-4MKBSRT7QL');
+
+    var analyticsScript = document.createElement('script');
+    analyticsScript.async = true;
+    analyticsScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-4MKBSRT7QL';
+    document.head.appendChild(analyticsScript);
+  }
+
+  var savedConsent = localStorage.getItem(consentKey);
+
+  if (savedConsent === 'accepted') {
+    loadSaisGoogleAnalytics();
+  } else if (!savedConsent) {
+    banner.classList.add('is-visible');
+  }
+
+  acceptButton.addEventListener('click', function() {
+    localStorage.setItem(consentKey, 'accepted');
+    banner.classList.remove('is-visible');
+    loadSaisGoogleAnalytics();
+  });
+
+  declineButton.addEventListener('click', function() {
+    localStorage.setItem(consentKey, 'declined');
+    banner.classList.remove('is-visible');
+  });
+})();
+</script>
 
 </body>
 
