@@ -1442,7 +1442,6 @@
 
           <button id="clearButton" class="clear-button" type="button">Clear Filters</button>
         </div>
-        <p id="searchResultsStatus" class="search-results-status" role="status" aria-live="polite" aria-atomic="true"></p>
       </div>
     </div>
   </section>
@@ -2081,7 +2080,6 @@
       });
 
       renderGrid();
-      updateSearchResultsStatus();
     }
 
     function getSearchableServices(b) {
@@ -2091,14 +2089,6 @@
         getVal(b, ['Keywords', 'Tags', 'Specialisms', 'Specialties', 'What We Do'])
       ];
       return values.join(' ').toLowerCase();
-    }
-
-    function updateSearchResultsStatus() {
-      var status = document.getElementById('searchResultsStatus');
-      if (!status || !allBusinesses.length) return;
-      var count = filteredBusinesses.length;
-      var total = allBusinesses.length;
-      status.textContent = count + (count === 1 ? ' business found' : ' businesses found') + ' (from ' + total + ' listings).';
     }
 
     function renderGrid() {
