@@ -1762,14 +1762,14 @@
         if (sessionStorage.getItem(dismissedKey) === 'yes') return;
         saisSeasonalPending = true;
         saisTryShowQueuedPopups();
-        document.removeEventListener('click', onFirstInteraction, true);
-        document.removeEventListener('change', onFirstInteraction, true);
+        document.removeEventListener('click', onFirstInteraction, false);
+        document.removeEventListener('change', onFirstInteraction, false);
         window.removeEventListener('scroll', onFirstInteraction, true);
       }
 
       // Wait until the click/change has completed so the greeting doesn't interrupt the action.
-      document.addEventListener('click', onFirstInteraction, true);
-      document.addEventListener('change', onFirstInteraction, true);
+      document.addEventListener('click', onFirstInteraction, false);
+      document.addEventListener('change', onFirstInteraction, false);
       window.addEventListener('scroll', onFirstInteraction, { capture: true, passive: true });
     }
 
