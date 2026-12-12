@@ -16,6 +16,7 @@ Also generates:
 Designed for GitHub Pages and the SAIS directory.
 
 SEO features:
+- Consent-gated Google Analytics 4 on generated listing pages
 - Unique SEO page titles
 - Unique meta descriptions
 - Canonical URLs
