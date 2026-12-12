@@ -1757,19 +1757,19 @@
       });
 
       function onFirstInteraction(event) {
-        if (event && event.target && event.target.closest && event.target.closest('a[href], #cookieBanner, #seasonalGreeting, #pwaInstallBanner, #iosModal')) return;
+        if (event && event.target && event.target.closest &&
+            event.target.closest('a[href], input:not([type="button"]):not([type="submit"]), textarea, select, [contenteditable="true"], #cookieBanner, #seasonalGreeting, #pwaInstallBanner, #iosModal')) return;
         if (sessionStorage.getItem(dismissedKey) === 'yes') return;
         saisSeasonalPending = true;
         saisTryShowQueuedPopups();
-        document.removeEventListener('pointerdown', onFirstInteraction, true);
-        document.removeEventListener('touchstart', onFirstInteraction, true);
-        document.removeEventListener('keydown', onFirstInteraction, true);
+        document.removeEventListener('click', onFirstInteraction, true);
+        document.removeEventListener('change', onFirstInteraction, true);
         window.removeEventListener('scroll', onFirstInteraction, true);
       }
 
-      document.addEventListener('pointerdown', onFirstInteraction, true);
-      document.addEventListener('touchstart', onFirstInteraction, true);
-      document.addEventListener('keydown', onFirstInteraction, true);
+      // Wait until the click/change has completed so the greeting doesn't interrupt the action.
+      document.addEventListener('click', onFirstInteraction, true);
+      document.addEventListener('change', onFirstInteraction, true);
       window.addEventListener('scroll', onFirstInteraction, { capture: true, passive: true });
     }
 
