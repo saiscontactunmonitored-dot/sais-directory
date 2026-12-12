@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
   <!-- Primary Meta Tags & SEO -->
   <title>Somerset Animal Business Directory | SAIS</title>
@@ -452,6 +452,8 @@
 
     .business-card {
       background: var(--card-bg);
+      color: inherit;
+      text-decoration: none;
       border: 1px solid var(--neutral-200);
       border-radius: var(--radius-md);
       padding: 18px;
@@ -468,6 +470,40 @@
       box-shadow: var(--shadow-md);
       border-color: var(--neutral-900);
     }
+
+    /* Clear keyboard focus without changing the directory colour scheme. */
+    :focus-visible {
+      outline: 3px solid #174f78;
+      outline-offset: 3px;
+    }
+
+    .business-card:focus-visible {
+      outline: 3px solid var(--brand-red);
+      outline-offset: 3px;
+      border-color: var(--brand-red);
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .search-help,
+    .search-results-status {
+      color: var(--neutral-500);
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .search-help { margin: -3px 0 12px; }
+    .search-results-status { margin-top: 12px; min-height: 1.3em; }
 
     .card-category {
       font-size: 0.72rem;
@@ -1320,6 +1356,10 @@
       .why-use-badges { flex-direction: column; align-items: center; gap: 8px; }
       .directory-grid { grid-template-columns: 1fr; }
       .filters-grid { grid-template-columns: 1fr; }
+      .filter-section { padding: 16px; }
+      .search-input { min-height: 48px; font-size: 16px; padding: 13px 14px; }
+      .filters-grid select, .clear-button { min-height: 46px; font-size: 16px; }
+      .search-help { margin-top: 0; }
       .pagination-container { flex-direction: column; gap: 10px; }
       .pagination-btn { width: 100%; }
     }
@@ -1385,19 +1425,24 @@
       </div>
 
       <div class="filter-section">
-        <input id="search" class="search-input" type="search" placeholder="Search by business name, service, or town..." autocomplete="off">
+        <label class="visually-hidden" for="search">Search animal businesses by name, category, services or location</label>
+        <input id="search" class="search-input" type="search" placeholder="Search businesses, categories, services or towns..." autocomplete="off" aria-describedby="searchHelp">
+        <p id="searchHelp" class="search-help">Try a business name, animal service (such as grooming or boarding), category or town.</p>
         
         <div class="filters-grid">
-          <select id="categoryFilter">
+          <label class="visually-hidden" for="categoryFilter">Filter by business category</label>
+          <select id="categoryFilter" aria-label="Filter by business category">
             <option value="">All Categories</option>
           </select>
 
-          <select id="locationFilter">
+          <label class="visually-hidden" for="locationFilter">Filter by location</label>
+          <select id="locationFilter" aria-label="Filter by location">
             <option value="">All Locations</option>
           </select>
 
           <button id="clearButton" class="clear-button" type="button">Clear Filters</button>
         </div>
+        <p id="searchResultsStatus" class="search-results-status" role="status" aria-live="polite" aria-atomic="true"></p>
       </div>
     </div>
   </section>
@@ -2026,8 +2071,9 @@
         var loc = getLocation(b);
         var desc = getDescription(b).toLowerCase();
         var addr = getAddress(b).toLowerCase();
+        var services = getSearchableServices(b);
 
-        var matchesSearch = !query || name.indexOf(query) !== -1 || desc.indexOf(query) !== -1 || loc.toLowerCase().indexOf(query) !== -1 || addr.indexOf(query) !== -1;
+        var matchesSearch = !query || name.indexOf(query) !== -1 || cat.toLowerCase().indexOf(query) !== -1 || services.indexOf(query) !== -1 || desc.indexOf(query) !== -1 || loc.toLowerCase().indexOf(query) !== -1 || addr.indexOf(query) !== -1;
         var matchesCat = !selectedCat || cat === selectedCat;
         var matchesLoc = !selectedLoc || loc === selectedLoc;
 
@@ -2035,6 +2081,24 @@
       });
 
       renderGrid();
+      updateSearchResultsStatus();
+    }
+
+    function getSearchableServices(b) {
+      var values = [
+        getVal(b, ['Category', 'Category Name', 'Service Category', 'Services Offered', 'Type']),
+        getVal(b, ['Services', 'Service', 'Description', 'About', 'Notes', 'Details']),
+        getVal(b, ['Keywords', 'Tags', 'Specialisms', 'Specialties', 'What We Do'])
+      ];
+      return values.join(' ').toLowerCase();
+    }
+
+    function updateSearchResultsStatus() {
+      var status = document.getElementById('searchResultsStatus');
+      if (!status || !allBusinesses.length) return;
+      var count = filteredBusinesses.length;
+      var total = allBusinesses.length;
+      status.textContent = count + (count === 1 ? ' business found' : ' businesses found') + ' (from ' + total + ' listings).';
     }
 
     function renderGrid() {
@@ -2059,8 +2123,10 @@
       var pageItems = filteredBusinesses.slice(start, end);
 
       pageItems.forEach(function(b) {
-        var card = document.createElement('div');
+        var card = document.createElement('a');
         card.className = 'business-card';
+        card.href = getBusinessUrl(b);
+        card.setAttribute('aria-label', 'View listing for ' + getName(b));
 
         var catDiv = document.createElement('div');
         catDiv.className = 'card-category';
@@ -2074,19 +2140,14 @@
         locDiv.className = 'card-location';
         locDiv.textContent = '📍 ' + getLocation(b);
 
-        var btn = document.createElement('button');
+        var btn = document.createElement('span');
         btn.className = 'card-btn';
-        btn.type = 'button';
         btn.textContent = 'View Details →';
 
         card.appendChild(catDiv);
         card.appendChild(titleDiv);
         card.appendChild(locDiv);
         card.appendChild(btn);
-
-        card.addEventListener('click', function() {
-          window.location.href = getBusinessUrl(b);
-        });
 
         directoryGrid.appendChild(card);
       });
