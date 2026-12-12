@@ -1653,9 +1653,31 @@
       menuOverlay.classList.remove('is-active');
     }
 
+    // Google Analytics loads only after the visitor accepts analytics cookies.
+    // This keeps analytics disabled for visitors who decline or have not chosen.
+    function loadSaisGoogleAnalytics() {
+      if (window.saisGoogleAnalyticsLoaded) return;
+      window.saisGoogleAnalyticsLoaded = true;
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function() { window.dataLayer.push(arguments); };
+      window.gtag('js', new Date());
+      window.gtag('config', 'G-4MKBSRT7QL');
+
+      var analyticsScript = document.createElement('script');
+      analyticsScript.async = true;
+      analyticsScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-4MKBSRT7QL';
+      document.head.appendChild(analyticsScript);
+    }
+
     // Cookie Consent Logic
     function setupCookieConsent() {
       var cookieConsent = localStorage.getItem('sais_cookie_consent');
+
+      if (cookieConsent === 'accepted') {
+        loadSaisGoogleAnalytics();
+      }
+
       if (!cookieConsent) {
         setTimeout(function() {
           cookieBanner.classList.add('is-visible');
@@ -1665,6 +1687,7 @@
       cookieAcceptBtn.addEventListener('click', function() {
         localStorage.setItem('sais_cookie_consent', 'accepted');
         cookieBanner.classList.remove('is-visible');
+        loadSaisGoogleAnalytics();
       });
 
       cookieDeclineBtn.addEventListener('click', function() {
