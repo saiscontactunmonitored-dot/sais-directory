@@ -1690,6 +1690,32 @@
     var cookieBanner = document.getElementById('cookieBanner');
     var cookieAcceptBtn = document.getElementById('cookieAcceptBtn');
     var cookieDeclineBtn = document.getElementById('cookieDeclineBtn');
+    var saisSeasonalPending = false;
+    var saisPwaPending = false;
+
+    // Keep all three prompts sequential so they never obscure one another.
+    function saisTryShowQueuedPopups() {
+      if (cookieBanner.classList.contains('is-visible') ||
+          businessModal.classList.contains('active') ||
+          iosModal.classList.contains('active') ||
+          pwaInstallBanner.classList.contains('is-visible') ||
+          document.getElementById('seasonalGreeting').classList.contains('is-visible')) return;
+
+      var greeting = document.getElementById('seasonalGreeting');
+      if (saisSeasonalPending && !sessionStorage.getItem('sais_christmas_greeting_2026_dismissed_session')) {
+        saisSeasonalPending = false;
+        greeting.classList.add('is-visible');
+        greeting.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        document.getElementById('seasonalGreetingClose').focus();
+        return;
+      }
+
+      if (saisPwaPending && !pwaInstallBanner.classList.contains('is-visible')) {
+        saisPwaPending = false;
+        pwaInstallBanner.classList.add('is-visible');
+      }
+    }
 
     document.addEventListener('DOMContentLoaded', function() {
       fetchDirectoryData();
@@ -1700,26 +1726,25 @@
     });
 
 
-    // Christmas greeting is shown once per visitor until dismissed.
-    // It is automatically retired after 2 January 2027.
+    // The seasonal greeting waits for the visitor's first meaningful interaction.
+    // It can appear once per visit and is retired after 2 January 2027.
     function setupSeasonalGreeting() {
       var greeting = document.getElementById('seasonalGreeting');
       var closeButton = document.getElementById('seasonalGreetingClose');
       var dismissButton = document.getElementById('seasonalGreetingDismiss');
-      var dismissedKey = 'sais_christmas_greeting_2026_dismissed';
+      var dismissedKey = 'sais_christmas_greeting_2026_dismissed_session';
       var now = new Date();
       var starts = new Date('2026-12-02T00:00:00');
       var ends = new Date('2027-01-02T23:59:59');
 
-      if (now < starts || now > ends || localStorage.getItem(dismissedKey) === 'yes') {
-        return;
-      }
+      if (now < starts || now > ends || sessionStorage.getItem(dismissedKey) === 'yes') return;
 
       function closeGreeting() {
         greeting.classList.remove('is-visible');
         greeting.setAttribute('aria-hidden', 'true');
         document.body.style.overflow = '';
-        localStorage.setItem(dismissedKey, 'yes');
+        sessionStorage.setItem(dismissedKey, 'yes');
+        saisTryShowQueuedPopups();
       }
 
       closeButton.addEventListener('click', closeGreeting);
@@ -1728,15 +1753,24 @@
         if (event.target === greeting) closeGreeting();
       });
       document.addEventListener('keydown', function(event) {
-        if (event.key === 'Escape' && greeting.classList.contains('is-visible')) {
-          closeGreeting();
-        }
+        if (event.key === 'Escape' && greeting.classList.contains('is-visible')) closeGreeting();
       });
 
-      greeting.classList.add('is-visible');
-      greeting.setAttribute('aria-hidden', 'false');
-      document.body.style.overflow = 'hidden';
-      closeButton.focus();
+      function onFirstInteraction(event) {
+        if (event && event.target && event.target.closest && event.target.closest('a[href], #cookieBanner, #seasonalGreeting, #pwaInstallBanner, #iosModal')) return;
+        if (sessionStorage.getItem(dismissedKey) === 'yes') return;
+        saisSeasonalPending = true;
+        saisTryShowQueuedPopups();
+        document.removeEventListener('pointerdown', onFirstInteraction, true);
+        document.removeEventListener('touchstart', onFirstInteraction, true);
+        document.removeEventListener('keydown', onFirstInteraction, true);
+        window.removeEventListener('scroll', onFirstInteraction, true);
+      }
+
+      document.addEventListener('pointerdown', onFirstInteraction, true);
+      document.addEventListener('touchstart', onFirstInteraction, true);
+      document.addEventListener('keydown', onFirstInteraction, true);
+      window.addEventListener('scroll', onFirstInteraction, { capture: true, passive: true });
     }
 
     function toggleMenu() {
@@ -1768,67 +1802,56 @@
       document.head.appendChild(analyticsScript);
     }
 
-    // Cookie Consent Logic
+    // Show the consent choice immediately on each new visit.
+    // The saved choice still controls analytics: accepted loads GA; declined never does.
     function setupCookieConsent() {
       var cookieConsent = localStorage.getItem('sais_cookie_consent');
 
-      if (cookieConsent === 'accepted') {
-        loadSaisGoogleAnalytics();
-      }
+      if (cookieConsent === 'accepted') loadSaisGoogleAnalytics();
 
-      if (!cookieConsent) {
-        setTimeout(function() {
-          cookieBanner.classList.add('is-visible');
-        }, 1000);
-      }
+      cookieBanner.classList.add('is-visible');
 
       cookieAcceptBtn.addEventListener('click', function() {
         localStorage.setItem('sais_cookie_consent', 'accepted');
         cookieBanner.classList.remove('is-visible');
         loadSaisGoogleAnalytics();
+        saisTryShowQueuedPopups();
       });
 
       cookieDeclineBtn.addEventListener('click', function() {
         localStorage.setItem('sais_cookie_consent', 'declined');
         cookieBanner.classList.remove('is-visible');
+        saisTryShowQueuedPopups();
       });
     }
 
-    // PWA Install Logic
+    // PWA Install Logic: offer the app after 60 seconds, never over another popup.
     function setupPWAInstaller() {
       var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
       var dismissedTime = localStorage.getItem('sais_pwa_dismissed');
       var now = new Date().getTime();
 
-      if (isStandalone || (dismissedTime && (now - dismissedTime < 86400000 * 7))) {
-        return;
-      }
+      if (isStandalone || (dismissedTime && (now - dismissedTime < 86400000 * 7))) return;
 
       window.addEventListener('beforeinstallprompt', function(e) {
         e.preventDefault();
         deferredPrompt = e;
-        setTimeout(function() {
-          pwaInstallBanner.classList.add('is-visible');
-        }, 2000);
       });
 
       var isIosDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-      if (!deferredPrompt) {
-        setTimeout(function() {
-          if (!isStandalone) {
-            pwaInstallBanner.classList.add('is-visible');
-          }
-        }, 3000);
-      }
+
+      // The 60-second clock starts when the page loads, not when the browser install event fires.
+      setTimeout(function() {
+        saisPwaPending = true;
+        saisTryShowQueuedPopups();
+      }, 60000);
 
       pwaInstallBtn.addEventListener('click', async function() {
         pwaInstallBanner.classList.remove('is-visible');
         if (deferredPrompt) {
           deferredPrompt.prompt();
           var choiceResult = await deferredPrompt.userChoice;
-          if (choiceResult.outcome === 'accepted') {
-            console.log('User accepted the install prompt');
-          }
+          if (choiceResult.outcome === 'accepted') console.log('User accepted the install prompt');
           deferredPrompt = null;
         } else if (isIosDevice || /Macintosh/.test(navigator.userAgent)) {
           iosModal.classList.add('active');
@@ -1836,11 +1859,14 @@
         } else {
           alert('To add this app, open your browser menu (three dots or share icon) and select "Add to Home screen".');
         }
+        saisTryShowQueuedPopups();
       });
 
       pwaDismissBtn.addEventListener('click', function() {
         pwaInstallBanner.classList.remove('is-visible');
         localStorage.setItem('sais_pwa_dismissed', new Date().getTime());
+        saisPwaPending = false;
+        saisTryShowQueuedPopups();
       });
 
       iosModalClose.addEventListener('click', closeIosModal);
@@ -1854,6 +1880,7 @@
       iosModal.classList.remove('active');
       iosModal.setAttribute('aria-hidden', 'true');
       localStorage.setItem('sais_pwa_dismissed', new Date().getTime());
+      saisTryShowQueuedPopups();
     }
 
     function getVal(b, keys) {
