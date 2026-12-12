@@ -1697,7 +1697,9 @@
     function saisTryShowQueuedPopups() {
       if (cookieBanner.classList.contains('is-visible') ||
           businessModal.classList.contains('active') ||
-          iosModal.classList.contains('active')) return;
+          iosModal.classList.contains('active') ||
+          pwaInstallBanner.classList.contains('is-visible') ||
+          document.getElementById('seasonalGreeting').classList.contains('is-visible')) return;
 
       var greeting = document.getElementById('seasonalGreeting');
       if (saisSeasonalPending && !sessionStorage.getItem('sais_christmas_greeting_2026_dismissed_session')) {
