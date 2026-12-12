@@ -1757,7 +1757,7 @@
       });
 
       function onFirstInteraction(event) {
-        if (event && event.target && event.target.closest && event.target.closest('#cookieBanner, #seasonalGreeting, #pwaInstallBanner, #iosModal')) return;
+        if (event && event.target && event.target.closest && event.target.closest('a[href], #cookieBanner, #seasonalGreeting, #pwaInstallBanner, #iosModal')) return;
         if (sessionStorage.getItem(dismissedKey) === 'yes') return;
         saisSeasonalPending = true;
         saisTryShowQueuedPopups();
