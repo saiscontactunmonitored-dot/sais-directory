@@ -357,9 +357,28 @@
       color: var(--navy);
     }
 
+    /* Give existing contact rows a clear, consistent visual priority. */
+    .detail.contact-detail {
+      margin: 8px 0;
+      padding: 14px 16px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--blue);
+      border-radius: 10px;
+      align-items: center;
+    }
+
     .detail a {
       color: var(--blue);
-      font-weight: 600;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+      text-underline-offset: 3px;
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 3px solid var(--brand-red);
+      outline-offset: 3px;
     }
 
     .buttons {
@@ -370,11 +389,14 @@
     }
 
     .button {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
       background: var(--brand-red);
       color: #ffffff;
       text-decoration: none;
-      padding: 11px 18px;
+      padding: 12px 20px;
       border-radius: 10px;
       font-weight: 700;
       transition:
@@ -517,12 +539,22 @@
     @media (max-width: 650px) {
 
       main {
-        margin: 25px auto;
+        margin: 20px auto;
+        padding: 0 12px;
       }
 
       .card {
-        padding: 23px 20px;
+        padding: 24px 18px;
         border-radius: 14px;
+      }
+
+      .description {
+        font-size: 1rem;
+        line-height: 1.7;
+      }
+
+      .detail.contact-detail {
+        padding: 13px 12px;
       }
 
       .detail {
@@ -644,7 +676,7 @@
     <div class="details">
 
       
-            <div class="detail">
+            <div class="detail contact-detail">
               <strong>Telephone</strong>
               <a href="tel:01823340660">
                 01823340660
