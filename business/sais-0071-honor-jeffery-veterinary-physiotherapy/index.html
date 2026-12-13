@@ -359,6 +359,31 @@
       font-size: .94rem;
     }
 
+    .trust-panel, .report-panel {
+      margin: 24px 0;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #f3f7fb;
+      line-height: 1.6;
+    }
+
+    .trust-panel p, .report-panel p {
+      margin: 7px 0;
+    }
+
+    .trust-panel .updated-date {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: .9rem;
+      font-weight: 600;
+    }
+
+    .report-panel {
+      background: #fff;
+      border-left: 4px solid var(--brand-red);
+    }
+
     .details {
       margin-top: 30px;
       border-top: 1px solid var(--border);
@@ -469,6 +494,13 @@
     footer a {
       color: var(--blue);
       font-weight: 600;
+    }
+
+    .free-policy {
+      margin: 10px auto;
+      max-width: 680px;
+      color: var(--navy);
+      font-weight: 700;
     }
 
     /* Cookie consent banner: matches the main directory. */
@@ -685,6 +717,15 @@
         </section>
         
 
+    
+    <section class="trust-panel" aria-labelledby="listing-information">
+      <h2 id="listing-information">About this directory listing</h2>
+      <p>Business information is supplied for the directory and may change. SAIS reviews submitted listings and may request relevant evidence, such as insurance or council licensing where applicable.</p>
+      <p><strong>A directory listing is not a guarantee, certification or endorsement by SAIS.</strong> Please check important details directly with the business before booking.</p>
+      <p class="updated-date">Last updated date has not been supplied for this listing.</p>
+    </section>
+    
+
     <section aria-labelledby="about-business">
 
       <h2 id="about-business">
@@ -718,6 +759,17 @@
     </div>
 
     
+    <section class="report-panel" aria-labelledby="report-listing">
+      <h2 id="report-listing">Is something incorrect?</h2>
+      <p>If you spot an incorrect business detail or something that needs updating, please let SAIS know. Include the business name and the correction needed.</p>
+      <div class="buttons">
+        <a class="button" href="mailto:info@somersetanimalinformationservices.com?subject=Directory%20listing%20correction%20-%20SAIS-0071">Report by email</a>
+        <a class="button secondary" href="https://wa.me/447415735932?text=Directory%20listing%20correction%20-%20SAIS-0071" target="_blank" rel="noopener noreferrer">Report by WhatsApp</a>
+      </div>
+    </section>
+    
+
+    
 
     <a
       class="back"
@@ -738,8 +790,14 @@
     </strong>
   </div>
 
+  <div class="free-policy">
+    Free business listings for life. No listing fees, no paid memberships and no paywall.
+  </div>
+
   <div>
-    Free Somerset animal business directory and information service
+    <a href="mailto:info@somersetanimalinformationservices.com">Report an issue by email</a>
+    ·
+    <a href="https://wa.me/447415735932?text=SAIS%20directory%20enquiry" target="_blank" rel="noopener noreferrer">WhatsApp SAIS</a>
   </div>
 
   <div>
