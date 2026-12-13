@@ -26,6 +26,11 @@
     .verified-medal svg{width:22px;height:22px;fill:#cf3047}
     .verified-info{margin:10px 0 0;padding:12px 14px;border:1px solid #c8e5f7;border-radius:10px;background:#f0f9ff;color:#23445c;font-size:14px}
     .verified-info[hidden]{display:none}
+    .listing-notice{margin:30px 32px 28px;padding:18px 20px;border:1px solid var(--line);border-radius:12px;background:#f8fafc;color:var(--muted);font-size:14px}
+    .listing-notice h2{margin:0 0 10px;color:var(--ink);font-size:17px}
+    .listing-notice p{margin:0 0 10px}
+    .listing-notice p:last-child{margin-bottom:0}
+    @media(max-width:600px){.listing-notice{margin:22px 20px;padding:16px}}
     .body{padding:28px 32px}
     .description{white-space:pre-line;margin:0 0 25px}
     h2{font-size:18px;margin:26px 0 12px}
@@ -59,14 +64,26 @@
   var listing = document.getElementById('listing');
   var id = match ? match[1].toLowerCase() : '';
   function esc(value){return String(value == null ? '' : value).replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];});}
+  function normaliseKey(value){return String(value||'').toLowerCase().replace(/[^a-z0-9]/g,'');}
   function get(b,names){
     var keys=Object.keys(b||{});
     for(var i=0;i<names.length;i++){
+      var wanted=normaliseKey(names[i]);
       for(var j=0;j<keys.length;j++){
-        if(keys[j].toLowerCase().trim()===names[i].toLowerCase() && String(b[keys[j]]||'').trim()) return String(b[keys[j]]).trim();
+        var value=b[keys[j]];
+        if(normaliseKey(keys[j])===wanted && value!==null && value!==undefined && String(value).trim()!=='') return String(value).trim();
       }
     }
     return '';
+  }
+  function extractBusinesses(data){
+    if(Array.isArray(data)) return data;
+    if(!data||typeof data!=='object') return [];
+    var candidates=[data.businesses,data.data,data.records,data.items,data.results,data.result&&data.result.businesses,data.result&&data.result.data,data.data&&data.data.businesses,data.data&&data.data.records];
+    for(var i=0;i<candidates.length;i++) if(Array.isArray(candidates[i])) return candidates[i];
+    if(get(data,['Business ID','BusinessID','SAIS ID','ID'])) return [data];
+    if(data.data&&typeof data.data==='object'&&get(data.data,['Business ID','BusinessID','SAIS ID','ID'])) return [data.data];
+    return [];
   }
   function detail(label,value,href){
     if(!value)return '';
@@ -84,8 +101,8 @@
   function cleanup(){clearTimeout(timer);if(script.parentNode)script.parentNode.removeChild(script);try{delete window[callback];}catch(e){window[callback]=undefined;}}
   window[callback]=function(data){
     cleanup();
-    var businesses=Array.isArray(data)?data:(data&&Array.isArray(data.businesses)?data.businesses:(data&&Array.isArray(data.data)?data.data:[]));
-    var b=businesses.find(function(item){return get(item,['Business ID','BusinessID','SAIS ID','ID']).toLowerCase()===id;});
+    var businesses=extractBusinesses(data);
+    var b=businesses.find(function(item){return get(item,['Business ID','BusinessID','SAIS ID','ID']).trim().toLowerCase()===id;});
     if(!b){showError('This business could not be found in the active directory.');return;}
     var name=get(b,['Business Name','Name','Business'])||'Animal Business';
     var category=get(b,['Category','Category Name','Type']);
@@ -125,7 +142,12 @@
       (addressText?'<h2>Location</h2><p>'+esc(addressText)+'</p>':'')+
       (contacts?'<h2>Contact and website</h2><div class="details">'+contacts+'</div>':'')+
       '<div class="actions">'+(websiteUrl?'<a class="button" href="'+esc(websiteUrl)+'" target="_blank" rel="noopener noreferrer">Visit website ↗</a>':'')+
-      '<a class="button secondary" href="/">Browse all SAIS businesses</a></div></div>';
+      '<a class="button secondary" href="/">Browse all SAIS businesses</a></div></div>'+
+      '<section class="listing-notice" aria-labelledby="listingNoticeTitle">'+
+      '<h2 id="listingNoticeTitle">About this directory listing</h2>'+
+      '<p>Business information is supplied for the directory and may change. SAIS reviews submitted listings and may request relevant evidence, such as insurance or council licensing where applicable.</p>'+
+      '<p><strong>A directory listing is not a guarantee, certification or endorsement by SAIS.</strong> Please check important details directly with the business before booking.</p>'+
+      '<p><strong>Last updated date has not been supplied for this listing.</strong></p></section>';
     var verifiedButton=document.getElementById('verifiedBadgeButton');
     var verifiedInfo=document.getElementById('verifiedInfo');
     if(verifiedButton&&verifiedInfo){verifiedButton.addEventListener('click',function(){var expanded=verifiedButton.getAttribute('aria-expanded')==='true';verifiedButton.setAttribute('aria-expanded',String(!expanded));verifiedInfo.hidden=expanded;});}
