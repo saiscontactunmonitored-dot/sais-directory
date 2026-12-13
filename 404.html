@@ -20,6 +20,12 @@
     .category{display:inline-block;padding:5px 11px;border-radius:30px;background:#e4eef8;color:#245b91;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.7px}
     h1{font-size:clamp(26px,5vw,38px);line-height:1.2;margin:14px 0 7px}
     .location{color:var(--muted);margin:0}
+    .verified-wrap{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:14px 0 10px}
+    .verified-badge{display:inline-flex;align-items:center;gap:9px;padding:6px 12px 6px 7px;border:1px solid #a9dcf8;border-radius:999px;background:#dff2ff;color:#174b70;font-weight:800;font-size:14px;cursor:pointer}
+    .verified-medal{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#fff;border:1px solid #b9e2f8}
+    .verified-medal svg{width:22px;height:22px;fill:#cf3047}
+    .verified-info{margin:10px 0 0;padding:12px 14px;border:1px solid #c8e5f7;border-radius:10px;background:#f0f9ff;color:#23445c;font-size:14px}
+    .verified-info[hidden]{display:none}
     .body{padding:28px 32px}
     .description{white-space:pre-line;margin:0 0 25px}
     h2{font-size:18px;margin:26px 0 12px}
@@ -47,7 +53,7 @@
 <script>
 (function(){
   'use strict';
-  var API = "https://script.google.com/macros/s/AKfycbzk8c1UV6PT-SvZho7QAbBQjjV0HLoQk6s-FUX3SkIQbVN3khrLjZBjmZ2zfUmlQgUP/exec";
+  var API = "https://script.google.com/macros/s/AKfycbzRPJ-kzLi3GcVhVMA_RnPymEV6nSytwGnbRTEh1AyJb3bQbpqWXV2XYyLzxgMOV3zF/exec";
   var path = window.location.pathname;
   var match = path.match(/^\/business\/(sais-\d+)(?:-[^/]*)?\/?$/i);
   var listing = document.getElementById('listing');
@@ -94,6 +100,9 @@
     var facebook=get(b,['Facebook']);
     var instagram=get(b,['Instagram']);
     var image=get(b,['Image URL']);
+    var verifiedValue=get(b,['Verified','Verification Status','SAIS Verified']).toLowerCase();
+    var isVerified=verifiedValue==='yes'||verifiedValue==='true'||verifiedValue==='1'||verifiedValue==='verified';
+    var verifiedHtml=isVerified?'<div class="verified-wrap"><button class="verified-badge" id="verifiedBadgeButton" type="button" aria-expanded="false" aria-controls="verifiedInfo"><span class="verified-medal" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><circle cx="10" cy="9" r="3.2"/><circle cx="16" cy="6.5" r="3.2"/><circle cx="22" cy="9" r="3.2"/><path d="M16 12c-4.5 0-9 4.2-9 9.2 0 3.2 2.2 5.3 5.1 4.3 1.4-.5 2.6-1.3 3.9-1.3s2.5.8 3.9 1.3c2.9 1 5.1-1.1 5.1-4.3 0-5-4.5-9.2-9-9.2z"/></svg></span><span>Verified</span></button><div class="verified-info" id="verifiedInfo" hidden>This business is verified through the Somerset Animal Business Directory. <a href="mailto:info@somersetanimalinformationservices.com?subject=Concern%20about%20a%20verified%20directory%20listing">Report concerns by email</a>.</div></div>':'';
     var fullLocation=[location,postcode].filter(Boolean).join(' · ');
     var websiteUrl=website?( /^https?:\/\//i.test(website)?website:'https://'+website):'';
     document.title=name+' | SAIS Animal Business Directory';
@@ -109,7 +118,7 @@
     var addressText=[address,fullLocation].filter(Boolean).join(', ');
     listing.innerHTML=imageHtml+
       '<div class="hero">'+(category?'<span class="category">'+esc(category)+'</span>':'')+
-      '<h1>'+esc(name)+'</h1>'+
+      '<h1>'+esc(name)+'</h1>'+verifiedHtml+
       '<p class="location">'+(fullLocation?'📍 '+esc(fullLocation):'')+'</p>'+
       (subcategory?'<p class="location">'+esc(subcategory)+'</p>':'')+'</div>'+
       '<div class="body">'+(description?'<h2>About this business</h2><p class="description">'+esc(description)+'</p>':'')+
@@ -117,6 +126,9 @@
       (contacts?'<h2>Contact and website</h2><div class="details">'+contacts+'</div>':'')+
       '<div class="actions">'+(websiteUrl?'<a class="button" href="'+esc(websiteUrl)+'" target="_blank" rel="noopener noreferrer">Visit website ↗</a>':'')+
       '<a class="button secondary" href="/">Browse all SAIS businesses</a></div></div>';
+    var verifiedButton=document.getElementById('verifiedBadgeButton');
+    var verifiedInfo=document.getElementById('verifiedInfo');
+    if(verifiedButton&&verifiedInfo){verifiedButton.addEventListener('click',function(){var expanded=verifiedButton.getAttribute('aria-expanded')==='true';verifiedButton.setAttribute('aria-expanded',String(!expanded));verifiedInfo.hidden=expanded;});}
   };
   script.onerror=function(){cleanup();showError('We could not connect to the SAIS directory service.');};
   script.src=API+'?callback='+encodeURIComponent(callback)+'&_='+Date.now();
