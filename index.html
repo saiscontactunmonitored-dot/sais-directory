@@ -506,7 +506,13 @@
     .free-listing-copy p { color: #f1f5f9; font-size: .92rem; line-height: 1.55; }
     .free-listing-banner .advertise-btn { flex-shrink: 0; background: var(--brand-red); border: 1px solid rgba(255,255,255,.3); }
     .free-listing-banner .advertise-btn:hover { background: var(--brand-red-hover); }
+    .directory-trust-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; padding: 20px 22px; margin: 0 0 24px; background: #fff; border: 1px solid #cbd5e1; border-radius: var(--radius-lg); }
+    .directory-trust-panel h2 { margin: 0 0 7px; color: #172033; font-size: 1.05rem; font-weight: 800; }
+    .directory-trust-panel p { color: var(--neutral-600); font-size: .88rem; line-height: 1.55; }
+    .directory-trust-panel a { color: #174f78; font-weight: 700; text-decoration: underline; }
+    .directory-trust-panel .trust-contact-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
     @media (max-width: 768px) {
+      .directory-trust-panel { grid-template-columns: 1fr; padding: 18px; }
       .free-listing-banner { flex-direction: column; align-items: stretch; padding: 19px; }
       .free-listing-banner .advertise-btn { width: 100%; text-align: center; }
       .homepage-section-heading { align-items: flex-start; flex-direction: column; }
@@ -1507,7 +1513,7 @@
           <div class="why-use-title">Why Use Somerset Animal Business Directory?</div>
           <div class="why-use-badges">
             <div class="badge-item">🐾 Local Businesses</div>
-            <div class="badge-item">🏥 Trusted Services</div>
+            <div class="badge-item">📋 Listing Information</div>
             <div class="badge-item">📢 Free Listings</div>
           </div>
         </div>
@@ -1545,11 +1551,26 @@
   <div class="container">
     <section class="free-listing-banner" aria-labelledby="freeListingTitle">
       <div class="free-listing-copy">
-        <span class="free-listing-kicker">Always free · No listing fees · No paid memberships</span>
+        <span class="free-listing-kicker">Free for life · No listing fees · No paid memberships · No paywall</span>
         <h2 id="freeListingTitle">Your animal business can be listed here for free.</h2>
-        <p>SAIS gives animal businesses a place to be found by pet owners. There is no charge to join and no paid membership to maintain.</p>
+        <p>SAIS gives animal businesses a place to be found by pet owners. Listings are free for life. There is no charge to join, no paid membership to maintain and no paywall.</p>
       </div>
       <a class="advertise-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSdWV3d-R7vjA_HB0_hBLr0b32ONpuUdjmVv0RGwmJBWkfd_1Q/viewform?usp=header" target="_top">Add Your Free Listing</a>
+    </section>
+
+    <section class="directory-trust-panel" aria-label="Listing information and corrections">
+      <div>
+        <h2>How SAIS listings are checked</h2>
+        <p>Business details are supplied by the businesses themselves. SAIS reviews submissions and may request relevant evidence, such as insurance or council licensing where applicable. A directory listing is not a certification, guarantee or endorsement by SAIS. Please check important details directly with the business.</p>
+      </div>
+      <div>
+        <h2>Spotted something incorrect?</h2>
+        <p>If a business detail needs correcting or updating, tell us the business name and what needs changing.</p>
+        <div class="trust-contact-links">
+          <a href="mailto:info@somersetanimalinformationservices.com?subject=SAIS%20directory%20correction">Email SAIS</a>
+          <a href="https://wa.me/447415735932?text=SAIS%20directory%20correction" target="_blank" rel="noopener noreferrer">WhatsApp 07415 735932</a>
+        </div>
+      </div>
     </section>
 
     <div id="homepageDiscovery" class="homepage-discovery">
@@ -1711,7 +1732,7 @@
         <div class="footer-contact">
           <strong>Contact Us</strong>
           <p>Email: <a href="mailto:info@somersetanimalinformationservices.com">info@somersetanimalinformationservices.com</a></p>
-          <p>For enquiries, updates, or removal of listings, please contact us via email.</p>
+          <p>For enquiries, corrections or listing updates, contact us by email or <a href="https://wa.me/447415735932?text=SAIS%20directory%20enquiry" target="_blank" rel="noopener noreferrer">WhatsApp 07415 735932</a>.</p>
         </div>
       </div>
     </div>
