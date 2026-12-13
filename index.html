@@ -2169,11 +2169,11 @@
         location.textContent = '📍 ' + getLocation(b);
 
         var descriptionText = getDescription(b);
+        var description = null;
         if (descriptionText) {
-          var description = document.createElement('span');
+          description = document.createElement('span');
           description.className = 'featured-description';
           description.textContent = descriptionText.length > 150 ? descriptionText.slice(0, 147).trim() + '…' : descriptionText;
-          link.appendChild(description);
         }
 
         var cta = document.createElement('span');
@@ -2184,6 +2184,7 @@
         link.appendChild(name);
         link.appendChild(category);
         link.appendChild(location);
+        if (description) link.appendChild(description);
         link.appendChild(cta);
         featuredGrid.appendChild(link);
       });
