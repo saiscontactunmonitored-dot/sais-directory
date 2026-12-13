@@ -2219,8 +2219,6 @@ def page_html(
 
     {contact_html}
 
-    {trust_html}
-
     <section aria-labelledby="about-business">
 
       <h2 id="about-business">
@@ -2251,6 +2249,8 @@ def page_html(
     >
       ← Back to Somerset Animal Business Directory
     </a>
+
+    {trust_html}
 
   </article>
 
