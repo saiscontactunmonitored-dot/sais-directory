@@ -1232,12 +1232,10 @@ def page_html(
         ],
     ).strip().lower()
 
-    is_verified = verified_value in {
-        "yes",
-        "true",
-        "1",
-        "verified",
-    }
+    # The Google Sheet's Verified column is the single source of truth.
+    # Only an explicit "Yes" displays the badge; No, blank, or any other
+    # value keeps the badge hidden.
+    is_verified = verified_value == "yes"
 
     image = business_image(
         business
