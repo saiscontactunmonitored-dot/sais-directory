@@ -487,19 +487,18 @@
     .featured-card .featured-category { color: var(--neutral-500); font-size: .82rem; font-weight: 700; }
     .featured-card .featured-location { color: var(--neutral-700); font-size: .86rem; }
     .featured-card .featured-cta { margin-top: auto; color: #174f78; font-size: .84rem; font-weight: 800; }
-    .category-shortcuts, .area-shortcuts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 11px; }
-    .category-shortcut, .area-shortcut { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; min-height: 88px; padding: 14px 16px; border: 1px solid #cbd5e1; border-radius: var(--radius-md); background: #fff; color: #174f78; text-align: left; cursor: pointer; transition: background .15s ease, color .15s ease, border-color .15s ease, transform .15s ease; }
-    .category-shortcut:hover, .area-shortcut:hover { background: #f0f6fa; border-color: #174f78; transform: translateY(-2px); }
-    .category-shortcut strong, .area-shortcut strong { color: #174f78; font-size: .94rem; font-weight: 800; }
-    .category-shortcut span, .area-shortcut span { color: var(--neutral-500); font-size: .78rem; line-height: 1.4; }
+.category-shortcuts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 11px; }
+.category-shortcut { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; min-height: 88px; padding: 14px 16px; border: 1px solid #cbd5e1; border-radius: var(--radius-md); background: #fff; color: #174f78; text-align: left; cursor: pointer; transition: background .15s ease, color .15s ease, border-color .15s ease, transform .15s ease; }
+.category-shortcut:hover { background: #f0f6fa; border-color: #174f78; transform: translateY(-2px); }
+.category-shortcut strong { color: #174f78; font-size: .94rem; font-weight: 800; }
+.category-shortcut span { color: var(--neutral-500); font-size: .78rem; line-height: 1.4; }
     .category-shortcut-all { min-height: 58px; background: #174f78; border-color: #174f78; }
     .category-shortcut-all strong, .category-shortcut-all span { color: #fff; }
     .category-shortcut-all:hover { background: #0d3857; border-color: #0d3857; }
     .featured-card { min-height: 190px; padding: 20px; gap: 8px; }
     .featured-card .featured-description { color: var(--neutral-700); font-size: .84rem; line-height: 1.55; }
     .featured-card .featured-cta { padding-top: 5px; }
-    .area-shortcut { min-height: 70px; }
-    .area-shortcut span { font-size: .8rem; }
+
     .free-listing-banner { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 22px 24px; margin: 0 0 24px; background: linear-gradient(115deg, #172033 0%, #174f78 100%); border: 1px solid #174f78; border-left: 6px solid var(--brand-red); border-radius: var(--radius-lg); color: #fff; box-shadow: var(--shadow-md); }
     .free-listing-copy { max-width: 760px; }
     .free-listing-kicker { display: inline-block; margin-bottom: 6px; color: #ffd8dc; font-size: .75rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
@@ -1446,8 +1445,8 @@
       .search-input { min-height: 52px; font-size: 16px; padding: 14px 15px; margin-bottom: 10px; }
       .filters-grid select, .clear-button { min-height: 50px; font-size: 16px; }
       .search-help { margin-top: 0; margin-bottom: 14px; font-size: .84rem; }
-      .category-shortcuts, .area-shortcuts { grid-template-columns: 1fr; }
-      .category-shortcut, .area-shortcut { min-height: 72px; padding: 13px 15px; }
+.category-shortcuts { grid-template-columns: 1fr; }
+.category-shortcut { min-height: 72px; padding: 13px 15px; }
       .featured-card { min-height: 0; }
       .pagination-info { text-align: center; }
       .pagination-container { flex-direction: column; gap: 10px; }
@@ -1528,13 +1527,6 @@
           </div>
 
           <div class="filter-field">
-            <label class="filter-label" for="locationFilter">Town or area</label>
-            <select id="locationFilter" aria-label="Filter by town or area">
-              <option value="">All locations</option>
-            </select>
-          </div>
-
-          <div class="filter-field">
             <label class="filter-label" for="sortFilter">Sort results</label>
             <select id="sortFilter" aria-label="Sort search results">
               <option value="relevance">Best match</option>
@@ -1581,15 +1573,6 @@
         <div id="categoryShortcuts" class="category-shortcuts" aria-label="Popular business categories"></div>
       </section>
 
-      <section id="areaShortcutsSection" class="homepage-section" aria-labelledby="areaShortcutsHeading">
-        <div class="homepage-section-heading">
-          <div>
-            <h2 id="areaShortcutsHeading">Explore businesses by area</h2>
-            <p>Find animal services in towns and areas across Somerset.</p>
-          </div>
-        </div>
-        <div id="areaShortcuts" class="area-shortcuts" aria-label="Browse businesses by town or area"></div>
-      </section>
     </div>
 
     <div id="loadingState" class="state-container">
@@ -1759,7 +1742,6 @@
 
     var searchInput = document.getElementById('search');
     var categoryFilter = document.getElementById('categoryFilter');
-    var locationFilter = document.getElementById('locationFilter');
     var sortFilter = document.getElementById('sortFilter');
     var clearButton = document.getElementById('clearButton');
 
@@ -2217,7 +2199,7 @@
 
       var topCategories = Object.keys(counts).sort(function(a, b) {
         return counts[b] - counts[a] || a.localeCompare(b);
-      }).slice(0, 8);
+      }).slice(0, 4);
 
       shortcuts.innerHTML = '';
 
@@ -2235,7 +2217,7 @@
       allCategoriesButton.addEventListener('click', function() {
         searchInput.value = '';
         categoryFilter.value = '';
-        locationFilter.value = '';
+
         currentPage = 1;
         filterData();
         directoryGrid.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2255,7 +2237,7 @@
         button.setAttribute('aria-label', 'Show businesses in ' + category + '. ' + describeCategory(category));
         button.addEventListener('click', function() {
           searchInput.value = '';
-          locationFilter.value = '';
+
           categoryFilter.value = category;
           currentPage = 1;
           filterData();
@@ -2266,39 +2248,6 @@
 
       document.getElementById('categoryShortcutsSection').hidden = topCategories.length === 0;
 
-      // Area shortcuts use actual town/area names only; never display listing totals.
-      var areaNames = new Set();
-      allBusinesses.forEach(function(b) {
-        var area = getLocation(b);
-        if (area && area !== 'Somerset') areaNames.add(area);
-      });
-      var topAreas = Array.from(areaNames).sort(function(a, b) {
-        return a.localeCompare(b);
-      }).slice(0, 10);
-      var areaShortcuts = document.getElementById('areaShortcuts');
-      areaShortcuts.innerHTML = '';
-      topAreas.forEach(function(area) {
-        var button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'area-shortcut';
-        var title = document.createElement('strong');
-        title.textContent = area;
-        var hint = document.createElement('span');
-        hint.textContent = 'Browse animal services in this area';
-        button.appendChild(title);
-        button.appendChild(hint);
-        button.setAttribute('aria-label', 'Show businesses in ' + area);
-        button.addEventListener('click', function() {
-          searchInput.value = '';
-          categoryFilter.value = '';
-          locationFilter.value = area;
-          currentPage = 1;
-          filterData();
-          directoryGrid.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-        areaShortcuts.appendChild(button);
-      });
-      document.getElementById('areaShortcutsSection').hidden = topAreas.length === 0;
     }
 
     function describeCategory(category) {
@@ -2325,17 +2274,12 @@
 
     function populateFilters() {
       var categories = new Set();
-      var locations = new Set();
-
       allBusinesses.forEach(function(b) {
         var cat = getCategory(b);
-        var loc = getLocation(b);
         if (cat) categories.add(cat);
-        if (loc) locations.add(loc);
       });
 
       var sortedCategories = Array.from(categories).sort();
-      var sortedLocations = Array.from(locations).sort();
 
       categoryFilter.innerHTML = '<option value="">All categories</option>';
       sortedCategories.forEach(function(cat) {
@@ -2345,13 +2289,6 @@
         categoryFilter.appendChild(opt);
       });
 
-      locationFilter.innerHTML = '<option value="">All locations</option>';
-      sortedLocations.forEach(function(loc) {
-        var opt = document.createElement('option');
-        opt.value = loc;
-        opt.textContent = loc;
-        locationFilter.appendChild(opt);
-      });
     }
 
     function setupEventListeners() {
@@ -2377,11 +2314,6 @@
         filterData();
       });
 
-      locationFilter.addEventListener('change', function() {
-        currentPage = 1;
-        filterData();
-      });
-
       sortFilter.addEventListener('change', function() {
         currentPage = 1;
         filterData();
@@ -2394,7 +2326,7 @@
       clearButton.addEventListener('click', function() {
         searchInput.value = '';
         categoryFilter.value = '';
-        locationFilter.value = '';
+
         currentPage = 1;
         filterData();
       });
@@ -2429,7 +2361,6 @@
     function filterData() {
       var query = searchInput.value.toLowerCase().trim();
       var selectedCat = categoryFilter.value;
-      var selectedLoc = locationFilter.value;
 
       filteredBusinesses = allBusinesses.filter(function(b) {
         var name = getName(b).toLowerCase();
@@ -2441,9 +2372,7 @@
 
         var matchesSearch = !query || name.indexOf(query) !== -1 || cat.toLowerCase().indexOf(query) !== -1 || services.indexOf(query) !== -1 || desc.indexOf(query) !== -1 || loc.toLowerCase().indexOf(query) !== -1 || addr.indexOf(query) !== -1;
         var matchesCat = !selectedCat || cat === selectedCat;
-        var matchesLoc = !selectedLoc || loc === selectedLoc;
-
-        return matchesSearch && matchesCat && matchesLoc;
+        return matchesSearch && matchesCat;
       });
 
       applyResultSorting(query);
@@ -2500,7 +2429,6 @@
 
       if (queryText) parts.push('Search: “' + queryText + '”');
       if (categoryFilter.value) parts.push('Category: ' + categoryFilter.options[categoryFilter.selectedIndex].text);
-      if (locationFilter.value) parts.push('Location: ' + locationFilter.options[locationFilter.selectedIndex].text);
 
       // Keep the status useful for screen readers and active filters without
       // displaying the page-range / total-business counter on the public page.
@@ -2525,11 +2453,9 @@
         searchResultsStatus.textContent = '';
         var queryText = searchInput.value.trim();
         var selectedCategoryText = categoryFilter.value ? categoryFilter.options[categoryFilter.selectedIndex].text : '';
-        var selectedLocationText = locationFilter.value ? locationFilter.options[locationFilter.selectedIndex].text : '';
         var reasons = [];
         if (queryText) reasons.push('“' + queryText + '”');
         if (selectedCategoryText) reasons.push(selectedCategoryText);
-        if (selectedLocationText) reasons.push(selectedLocationText);
         emptyStateMessage.textContent = reasons.length
           ? 'There are no current listings matching ' + reasons.join(' · ') + '. Try one of the suggestions below or clear your filters.'
           : 'There are no listings to show right now. Please try again shortly.';
