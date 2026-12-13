@@ -470,25 +470,30 @@
       transform: translateY(-1px);
     }
 
-    /* HOMEPAGE DISCOVERY: featured listings and category shortcuts */
+    /* HOMEPAGE DISCOVERY: featured listings, categories and areas */
     .homepage-discovery { margin: 0 0 24px; }
     .homepage-section { margin: 0 0 24px; }
     .homepage-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
     .homepage-section-heading h2 { color: var(--neutral-900); font-size: clamp(1.15rem, 2.5vw, 1.45rem); font-weight: 800; }
     .homepage-section-heading p { color: var(--neutral-500); font-size: .88rem; }
     .featured-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-    .featured-card { display: flex; flex-direction: column; gap: 7px; min-height: 150px; padding: 18px; background: #fff; border: 1px solid #cbd5e1; border-top: 4px solid var(--brand-red); border-radius: var(--radius-md); color: inherit; text-decoration: none; box-shadow: var(--shadow-md); transition: transform .18s ease, box-shadow .18s ease; }
+    .featured-card { display: flex; flex-direction: column; gap: 8px; min-height: 190px; padding: 19px; background: #fff; border: 1px solid #cbd5e1; border-top: 4px solid var(--brand-red); border-radius: var(--radius-md); color: inherit; text-decoration: none; box-shadow: var(--shadow-md); transition: transform .18s ease, box-shadow .18s ease; }
     .featured-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
     .featured-label { color: var(--brand-red); font-size: .7rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
     .featured-card strong { color: var(--neutral-900); font-size: 1.05rem; line-height: 1.35; }
     .featured-card .featured-category { color: var(--neutral-500); font-size: .82rem; font-weight: 700; }
     .featured-card .featured-location { color: var(--neutral-700); font-size: .86rem; }
+    .featured-card .featured-description { color: var(--neutral-700); font-size: .84rem; line-height: 1.5; }
     .featured-card .featured-cta { margin-top: auto; color: #174f78; font-size: .84rem; font-weight: 800; }
-    .category-shortcuts { display: flex; flex-wrap: wrap; gap: 9px; }
-    .category-shortcut { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 9px 15px; border: 1px solid #b8c9d8; border-radius: 999px; background: #fff; color: #174f78; font-size: .88rem; font-weight: 700; cursor: pointer; transition: background .15s ease, color .15s ease, border-color .15s ease; }
-    .category-shortcut:hover { background: #174f78; border-color: #174f78; color: #fff; }
+    .category-shortcuts, .area-shortcuts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .category-shortcut, .area-shortcut { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 78px; padding: 12px 15px; border: 1px solid #b8c9d8; border-radius: var(--radius-md); background: #fff; color: #174f78; text-align: left; cursor: pointer; transition: background .15s ease, color .15s ease, border-color .15s ease; }
+    .category-shortcut:hover, .area-shortcut:hover { background: #174f78; border-color: #174f78; color: #fff; }
+    .category-shortcut strong, .area-shortcut strong { font-size: .9rem; line-height: 1.3; }
+    .category-shortcut span, .area-shortcut span { color: var(--neutral-500); font-size: .78rem; font-weight: 500; line-height: 1.4; }
+    .category-shortcut:hover span, .area-shortcut:hover span { color: #eaf2f8; }
     .category-shortcut-all { background: #174f78; border-color: #174f78; color: #fff; }
-    .category-shortcut-all:hover { background: #0d3857; border-color: #0d3857; color: #fff; }
+    .category-shortcut-all span { color: #eaf2f8; }
+    .category-shortcut-all:hover { background: #0d3857; border-color: #0d3857; }
     .free-listing-banner { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 22px 24px; margin: 0 0 24px; background: linear-gradient(115deg, #172033 0%, #174f78 100%); border: 1px solid #174f78; border-left: 6px solid var(--brand-red); border-radius: var(--radius-lg); color: #fff; box-shadow: var(--shadow-md); }
     .free-listing-copy { max-width: 760px; }
     .free-listing-kicker { display: inline-block; margin-bottom: 6px; color: #ffd8dc; font-size: .75rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
@@ -554,15 +559,12 @@
       border: 0;
     }
 
-    .search-help,
-    .search-results-status {
+    .search-help {
       color: var(--neutral-500);
       font-size: 0.85rem;
       line-height: 1.5;
+      margin: -3px 0 12px;
     }
-
-    .search-help { margin: -3px 0 12px; }
-    .search-results-status { margin-top: 12px; min-height: 1.3em; }
 
     .card-category {
       display: inline-flex;
@@ -1555,6 +1557,16 @@
         </div>
         <div id="categoryShortcuts" class="category-shortcuts" aria-label="Popular business categories"></div>
       </section>
+
+      <section id="areaShortcutsSection" class="homepage-section" aria-labelledby="areaShortcutsHeading">
+        <div class="homepage-section-heading">
+          <div>
+            <h2 id="areaShortcutsHeading">Browse by area</h2>
+            <p>Choose a town or explore another area to find local animal services.</p>
+          </div>
+        </div>
+        <div id="areaShortcuts" class="area-shortcuts" aria-label="Browse businesses by town or area"></div>
+      </section>
     </div>
 
     <div id="loadingState" class="state-container">
@@ -1581,7 +1593,6 @@
       <button id="emptyStateClear" class="clear-button empty-state-action" type="button">Clear search and filters</button>
     </div>
 
-    <p id="searchResultsStatus" class="search-results-status" role="status" aria-live="polite"></p>
     <div id="directoryGrid" class="directory-grid" style="display: none;"></div>
 
     <div id="pagination" class="pagination-container" style="display: none;">
@@ -1713,7 +1724,6 @@
     var emptyState = document.getElementById('emptyState');
     var emptyStateMessage = document.getElementById('emptyStateMessage');
     var emptyStateClear = document.getElementById('emptyStateClear');
-    var searchResultsStatus = document.getElementById('searchResultsStatus');
     var errorMessage = document.getElementById('errorMessage');
     var directoryGrid = document.getElementById('directoryGrid');
     
@@ -2125,6 +2135,7 @@
       var featuredSection = document.getElementById('featuredSection');
       var featuredGrid = document.getElementById('featuredGrid');
       var shortcuts = document.getElementById('categoryShortcuts');
+      var areaShortcuts = document.getElementById('areaShortcuts');
       var featured = allBusinesses.filter(isFeaturedBusiness).slice(0, 4);
 
       featuredGrid.innerHTML = '';
@@ -2150,6 +2161,13 @@
         location.className = 'featured-location';
         location.textContent = '📍 ' + getLocation(b);
 
+        var descriptionText = getDescription(b).replace(/\s+/g, ' ').trim();
+        var description = document.createElement('span');
+        description.className = 'featured-description';
+        description.textContent = descriptionText
+          ? (descriptionText.length > 125 ? descriptionText.slice(0, 122).trim() + '…' : descriptionText)
+          : 'View services, contact details and business information.';
+
         var cta = document.createElement('span');
         cta.className = 'featured-cta';
         cta.textContent = 'View business profile →';
@@ -2158,6 +2176,7 @@
         link.appendChild(name);
         link.appendChild(category);
         link.appendChild(location);
+        link.appendChild(description);
         link.appendChild(cta);
         featuredGrid.appendChild(link);
       });
@@ -2194,8 +2213,13 @@
         var button = document.createElement('button');
         button.type = 'button';
         button.className = 'category-shortcut';
-        button.textContent = category;
-        button.setAttribute('aria-label', 'Show businesses in ' + category);
+        var categoryName = document.createElement('strong');
+        categoryName.textContent = category;
+        var categoryDescription = document.createElement('span');
+        categoryDescription.textContent = getCategoryDescription(category) + ' · ' + counts[category] + (counts[category] === 1 ? ' listing' : ' listings');
+        button.appendChild(categoryName);
+        button.appendChild(categoryDescription);
+        button.setAttribute('aria-label', 'Show ' + counts[category] + ' businesses in ' + category + ': ' + getCategoryDescription(category));
         button.addEventListener('click', function() {
           searchInput.value = '';
           locationFilter.value = '';
@@ -2208,6 +2232,62 @@
       });
 
       document.getElementById('categoryShortcutsSection').hidden = topCategories.length === 0;
+
+      // Build area shortcuts from the location values already present in the live records.
+      // No postcode inference or guessed distances are used.
+      var areaCounts = {};
+      allBusinesses.forEach(function(b) {
+        var area = getLocation(b);
+        if (area && area !== 'Somerset') areaCounts[area] = (areaCounts[area] || 0) + 1;
+      });
+      var popularAreas = Object.keys(areaCounts).sort(function(a, b) {
+        return areaCounts[b] - areaCounts[a] || a.localeCompare(b);
+      }).slice(0, 12);
+      areaShortcuts.innerHTML = '';
+      popularAreas.forEach(function(area) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'area-shortcut';
+        var areaName = document.createElement('strong');
+        areaName.textContent = area;
+        var areaCount = document.createElement('span');
+        areaCount.textContent = areaCounts[area] + (areaCounts[area] === 1 ? ' business listed' : ' businesses listed');
+        button.appendChild(areaName);
+        button.appendChild(areaCount);
+        button.setAttribute('aria-label', 'Show businesses in ' + area);
+        button.addEventListener('click', function() {
+          searchInput.value = '';
+          categoryFilter.value = '';
+          locationFilter.value = area;
+          currentPage = 1;
+          filterData();
+          directoryGrid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        areaShortcuts.appendChild(button);
+      });
+      document.getElementById('areaShortcutsSection').hidden = popularAreas.length === 0;
+    }
+
+    function getCategoryDescription(category) {
+      var value = String(category || '').toLowerCase();
+      var descriptions = [
+        [/vet|veterinary|animal hospital|practice/, 'Veterinary care, health checks and clinical support.'],
+        [/groom/, 'Coat care, bathing, clipping and grooming services.'],
+        [/walk/, 'Dog walking, exercise and outdoor care.'],
+        [/train|behaviour|behavior/, 'Training, behaviour guidance and support.'],
+        [/board|kennel|cattery|day care|daycare/, 'Day care, boarding and home-from-home stays.'],
+        [/sit|drop.?in|home visit/, 'Pet sitting, visits and care in your home.'],
+        [/shop|suppl|food|retail/, 'Pet supplies, food, equipment and essentials.'],
+        [/therap|massage|physio|physi/, 'Therapy, rehabilitation and complementary care.'],
+        [/photograph|photo/, 'Animal photography and portrait services.'],
+        [/rescue|rehom|adoption|welfare/, 'Rescue, rehoming and animal support services.'],
+        [/equine|horse|farrier/, 'Horse and equine care and services.'],
+        [/wildlife/, 'Wildlife advice, support and specialist services.']
+      ];
+      for (var i = 0; i < descriptions.length; i++) {
+        if (descriptions[i][0].test(value)) return descriptions[i][1];
+      }
+      return 'Explore businesses and services in this category.';
     }
 
     function populateFilters() {
@@ -2372,25 +2452,6 @@
       return 0;
     }
 
-    function updateSearchResultsStatus() {
-      var total = filteredBusinesses.length;
-      var start = total ? ((currentPage - 1) * pageSize) + 1 : 0;
-      var end = Math.min(currentPage * pageSize, total);
-      var parts = [];
-      var queryText = searchInput.value.trim();
-
-      if (queryText) parts.push('Search: “' + queryText + '”');
-      if (categoryFilter.value) parts.push('Category: ' + categoryFilter.options[categoryFilter.selectedIndex].text);
-      if (locationFilter.value) parts.push('Location: ' + locationFilter.options[locationFilter.selectedIndex].text);
-
-      if (total) {
-        searchResultsStatus.textContent = 'Showing ' + start + '–' + end + ' of ' + total + ' ' + (total === 1 ? 'business' : 'businesses') +
-          (parts.length ? ' · ' + parts.join(' · ') : '');
-      } else {
-        searchResultsStatus.textContent = '';
-      }
-    }
-
     function getSearchableServices(b) {
       var values = [
         getVal(b, ['Category', 'Category Name', 'Service Category', 'Services Offered', 'Type']),
@@ -2406,7 +2467,6 @@
       if (filteredBusinesses.length === 0) {
         directoryGrid.style.display = 'none';
         pagination.style.display = 'none';
-        searchResultsStatus.textContent = '';
         var queryText = searchInput.value.trim();
         var selectedCategoryText = categoryFilter.value ? categoryFilter.options[categoryFilter.selectedIndex].text : '';
         var selectedLocationText = locationFilter.value ? locationFilter.options[locationFilter.selectedIndex].text : '';
@@ -2431,7 +2491,6 @@
       var start = (currentPage - 1) * pageSize;
       var end = start + pageSize;
       var pageItems = filteredBusinesses.slice(start, end);
-      updateSearchResultsStatus();
 
       pageItems.forEach(function(b) {
         var card = document.createElement('a');
