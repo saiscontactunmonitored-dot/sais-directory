@@ -838,6 +838,80 @@
       word-break: break-word;
     }
 
+    .verification-badge-wrap {
+      margin: 10px 0 8px;
+    }
+
+    .verification-badge-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #176b9c;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .verification-medal {
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: #dff2ff;
+      border: 2px solid #a9dcf8;
+      box-shadow: 0 2px 5px rgba(23, 107, 156, 0.12);
+    }
+
+    .verification-medal svg {
+      width: 24px;
+      height: 24px;
+      display: block;
+      fill: #cf3047;
+    }
+
+    .verification-badge-button:hover .verification-label,
+    .verification-badge-button:focus-visible .verification-label {
+      text-decoration: underline;
+    }
+
+    .verification-badge-button:focus-visible {
+      outline: 3px solid rgba(23, 107, 156, 0.3);
+      outline-offset: 4px;
+      border-radius: 6px;
+    }
+
+    .verification-disclosure {
+      max-width: 430px;
+      margin-top: 10px;
+      padding: 12px 14px;
+      border: 1px solid #c7e7fa;
+      border-radius: var(--radius-md);
+      background: #f0f9ff;
+      color: #24465b;
+      font-size: 0.84rem;
+      line-height: 1.6;
+    }
+
+    .verification-disclosure[hidden],
+    .verification-badge-wrap[hidden] {
+      display: none !important;
+    }
+
+    .verification-disclosure a {
+      color: #176b9c;
+      font-weight: 800;
+      text-decoration: underline;
+      overflow-wrap: anywhere;
+    }
+
     .modal-location {
       color: var(--neutral-500);
       font-size: 0.88rem;
@@ -1676,6 +1750,24 @@
       <div class="modal-header">
         <div id="modalCategory" class="modal-category">Animal Service</div>
         <h2 id="modalBusinessName">Business Name</h2>
+        <div id="verificationBadgeWrap" class="verification-badge-wrap" hidden>
+          <button id="verificationBadgeButton" class="verification-badge-button" type="button" aria-expanded="false" aria-controls="verificationDisclosure">
+            <span class="verification-medal" aria-hidden="true">
+              <svg viewBox="0 0 32 32" focusable="false" aria-hidden="true">
+                <circle cx="10" cy="9" r="3.2"/>
+                <circle cx="16" cy="6.5" r="3.2"/>
+                <circle cx="22" cy="9" r="3.2"/>
+                <circle cx="26" cy="14" r="2.8"/>
+                <path d="M16 13.2c-4.9 0-10.2 5.2-10.2 9.4 0 2.7 2.1 4.2 4.7 3.3 1.8-.6 3.3-1.6 5.5-1.6s3.7 1 5.5 1.6c2.6.9 4.7-.6 4.7-3.3 0-4.2-5.3-9.4-10.2-9.4z"/>
+              </svg>
+            </span>
+            <span class="verification-label">Verified</span>
+          </button>
+          <div id="verificationDisclosure" class="verification-disclosure" hidden>
+            <p>This business is verified through the Somerset Animal Business Directory.</p>
+            <p style="margin-top: 7px;">Have a concern? <a href="mailto:info@somersetanimalinformationservices.com?subject=Concern%20about%20a%20verified%20directory%20listing">Report concerns by email</a>.</p>
+          </div>
+        </div>
         <div id="modalLocation" class="modal-location"></div>
       </div>
 
@@ -2035,6 +2127,10 @@
     }
 
     function getName(b) { return getVal(b, ['Business Name', 'Name', 'Business', 'Company']) || 'Business Name'; }
+    function isVerifiedBusiness(b) {
+      var value = getVal(b, ['Verified', 'Verification Status', 'SAIS Verified']).toLowerCase();
+      return value === 'yes' || value === 'true' || value === '1' || value === 'verified';
+    }
     function getCategory(b) { return getVal(b, ['Category', 'Category Name', 'Service Category', 'Services Offered', 'Type']) || 'Animal Service'; }
     function getLocation(b) { return getVal(b, ['Area / Town', 'Location', 'Town', 'Area', 'City']) || 'Somerset'; }
     function getWebsite(b) { return getVal(b, ['Website', 'Web', 'URL', 'Link', 'Site']); }
@@ -2427,6 +2523,15 @@
       });
 
       modalClose.addEventListener('click', closeModal);
+
+      var verificationBadgeButton = document.getElementById('verificationBadgeButton');
+      var verificationDisclosure = document.getElementById('verificationDisclosure');
+      verificationBadgeButton.addEventListener('click', function() {
+        var isExpanded = verificationBadgeButton.getAttribute('aria-expanded') === 'true';
+        verificationBadgeButton.setAttribute('aria-expanded', String(!isExpanded));
+        verificationDisclosure.hidden = isExpanded;
+      });
+
       businessModal.addEventListener('click', function(e) {
         if (e.target === businessModal) closeModal();
       });
@@ -2596,6 +2701,14 @@
     function openModal(b) {
       document.getElementById('modalCategory').textContent = getCategory(b);
       document.getElementById('modalBusinessName').textContent = getName(b);
+
+      var verificationBadgeWrap = document.getElementById('verificationBadgeWrap');
+      var verificationBadgeButton = document.getElementById('verificationBadgeButton');
+      var verificationDisclosure = document.getElementById('verificationDisclosure');
+      verificationBadgeWrap.hidden = !isVerifiedBusiness(b);
+      verificationBadgeButton.setAttribute('aria-expanded', 'false');
+      verificationDisclosure.hidden = true;
+
       document.getElementById('modalLocation').textContent = '📍 ' + getLocation(b);
 
       var detailsContainer = document.getElementById('modalDetails');
