@@ -2466,9 +2466,6 @@
     }
 
     function updateSearchResultsStatus() {
-      var total = filteredBusinesses.length;
-      var start = total ? ((currentPage - 1) * pageSize) + 1 : 0;
-      var end = Math.min(currentPage * pageSize, total);
       var parts = [];
       var queryText = searchInput.value.trim();
 
