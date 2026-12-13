@@ -2377,7 +2377,9 @@
       var start = total ? ((currentPage - 1) * pageSize) + 1 : 0;
       var end = Math.min(currentPage * pageSize, total);
       var parts = [];
+      var queryText = searchInput.value.trim();
 
+      if (queryText) parts.push('Search: “' + queryText + '”');
       if (categoryFilter.value) parts.push('Category: ' + categoryFilter.options[categoryFilter.selectedIndex].text);
       if (locationFilter.value) parts.push('Location: ' + locationFilter.options[locationFilter.selectedIndex].text);
 
