@@ -1869,7 +1869,7 @@ def page_html(
     .buttons {{
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
       margin-top: 14px;
     }}
 
@@ -1877,7 +1877,9 @@ def page_html(
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-height: 46px;
+      min-height: 50px;
+      touch-action: manipulation;
+      overflow-wrap: anywhere;
       background: var(--brand-red);
       color: #ffffff;
       text-decoration: none;
@@ -1964,7 +1966,7 @@ def page_html(
       align-items: center;
       justify-content: space-between;
       gap: 20px;
-      padding: 16px 20px;
+      padding: 16px 20px calc(16px + env(safe-area-inset-bottom));
       background: #0f172a;
       color: #ffffff;
       box-shadow: 0 -4px 20px rgba(0,0,0,.15);
@@ -2052,12 +2054,14 @@ def page_html(
 
       .buttons {{
         flex-direction: column;
+        gap: 11px;
       }}
 
       .button {{
         text-align: center;
         width: 100%;
-        min-height: 48px;
+        min-height: 52px;
+        padding: 13px 16px;
       }}
 
       .brand {{
