@@ -301,12 +301,81 @@
       margin-bottom: 5px;
     }
 
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 5px 0 7px;
+    }
+
     h1 {
       color: var(--navy);
-      margin: 5px 0 7px;
+      margin: 0;
       font-size: clamp(2rem, 5vw, 3.1rem);
       line-height: 1.1;
       letter-spacing: -.025em;
+    }
+
+    .verified-wrap {
+      display: inline-block;
+      flex: 0 0 auto;
+    }
+
+    .verified-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px 5px 6px;
+      border: 1px solid #a9dcf8;
+      border-radius: 999px;
+      background: #dff2ff;
+      color: #174b70;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .verified-badge::-webkit-details-marker {
+      display: none;
+    }
+
+    .verified-badge::marker {
+      content: "";
+    }
+
+    .verified-medal {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border: 1px solid #b9e2f8;
+      border-radius: 50%;
+      background: #ffffff;
+    }
+
+    .verified-medal svg {
+      width: 22px;
+      height: 22px;
+      fill: #cf3047;
+    }
+
+    .verified-info {
+      max-width: 520px;
+      margin-top: 9px;
+      padding: 12px 14px;
+      border: 1px solid #c8e5f7;
+      border-radius: 10px;
+      background: #f0f9ff;
+      color: #23445c;
+      font-size: 14px;
+    }
+
+    .verified-info a {
+      color: #174f78;
+      font-weight: 700;
     }
 
     .location {
@@ -692,9 +761,12 @@
       Veterinary Practices
     </div>
 
-    <h1>
-      Axe Valley Vets
-    </h1>
+    <div class="title-row">
+      <h1>
+        Axe Valley Vets
+      </h1>
+      
+    </div>
 
     <div class="location">
       📍 Wells
