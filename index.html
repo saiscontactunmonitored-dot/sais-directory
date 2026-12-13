@@ -2194,18 +2194,36 @@
       handleBusinessUrl();
     }
 
-    // Only show featured cards when a listing is explicitly marked as featured
-    // in the existing directory data. No business is promoted by guesswork.
+    // Only show active listings explicitly marked as featured in the spreadsheet.
+    function isActiveBusiness(b) {
+      var status = getVal(b, ['Active', 'Status', 'Listing Status']);
+      // The Apps Script feed may already return active records only. If it does
+      // not include a status field, preserve that existing feed behaviour.
+      if (!status) return true;
+      return /^(yes|true|1|active|published)$/i.test(String(status).trim());
+    }
+
     function isFeaturedBusiness(b) {
       var value = getVal(b, ['Featured', 'Featured Listing', 'Homepage Featured', 'Homepage Feature', 'Spotlight', 'SAIS Spotlight']);
       return /^(yes|true|1|featured|spotlight)$/i.test(String(value).trim());
+    }
+
+    function getFeaturedOrder(b) {
+      var value = getVal(b, ['Featured Order']);
+      var order = Number(value);
+      return Number.isFinite(order) && order > 0 ? order : Number.MAX_SAFE_INTEGER;
     }
 
     function renderHomepageDiscovery() {
       var featuredSection = document.getElementById('featuredSection');
       var featuredGrid = document.getElementById('featuredGrid');
       var shortcuts = document.getElementById('categoryShortcuts');
-      var featured = allBusinesses.filter(isFeaturedBusiness).slice(0, 4);
+      var featured = allBusinesses
+        .filter(function(b) { return isActiveBusiness(b) && isFeaturedBusiness(b); })
+        .map(function(b, index) { return { business: b, originalIndex: index, order: getFeaturedOrder(b) }; })
+        .sort(function(a, b) { return a.order - b.order || a.originalIndex - b.originalIndex; })
+        .slice(0, 4)
+        .map(function(item) { return item.business; });
 
       featuredGrid.innerHTML = '';
       featuredSection.hidden = featured.length === 0;
