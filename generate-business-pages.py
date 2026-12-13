@@ -2013,6 +2013,13 @@ def page_html(
       font-weight: 600;
     }}
 
+    .free-policy {{
+      margin: 10px auto;
+      max-width: 680px;
+      color: var(--navy);
+      font-weight: 700;
+    }}
+
     /* Cookie consent banner: matches the main directory. */
     .cookie-banner {{
       position: fixed;
