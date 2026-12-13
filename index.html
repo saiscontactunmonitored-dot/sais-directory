@@ -484,11 +484,19 @@
     .featured-card .featured-category { color: var(--neutral-500); font-size: .82rem; font-weight: 700; }
     .featured-card .featured-location { color: var(--neutral-700); font-size: .86rem; }
     .featured-card .featured-cta { margin-top: auto; color: #174f78; font-size: .84rem; font-weight: 800; }
-    .category-shortcuts { display: flex; flex-wrap: wrap; gap: 9px; }
-    .category-shortcut { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 9px 15px; border: 1px solid #b8c9d8; border-radius: 999px; background: #fff; color: #174f78; font-size: .88rem; font-weight: 700; cursor: pointer; transition: background .15s ease, color .15s ease, border-color .15s ease; }
-    .category-shortcut:hover { background: #174f78; border-color: #174f78; color: #fff; }
-    .category-shortcut-all { background: #174f78; border-color: #174f78; color: #fff; }
-    .category-shortcut-all:hover { background: #0d3857; border-color: #0d3857; color: #fff; }
+    .category-shortcuts, .area-shortcuts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 11px; }
+    .category-shortcut, .area-shortcut { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; min-height: 88px; padding: 14px 16px; border: 1px solid #cbd5e1; border-radius: var(--radius-md); background: #fff; color: #174f78; text-align: left; cursor: pointer; transition: background .15s ease, color .15s ease, border-color .15s ease, transform .15s ease; }
+    .category-shortcut:hover, .area-shortcut:hover { background: #f0f6fa; border-color: #174f78; transform: translateY(-2px); }
+    .category-shortcut strong, .area-shortcut strong { color: #174f78; font-size: .94rem; font-weight: 800; }
+    .category-shortcut span, .area-shortcut span { color: var(--neutral-500); font-size: .78rem; line-height: 1.4; }
+    .category-shortcut-all { min-height: 58px; background: #174f78; border-color: #174f78; }
+    .category-shortcut-all strong, .category-shortcut-all span { color: #fff; }
+    .category-shortcut-all:hover { background: #0d3857; border-color: #0d3857; }
+    .featured-card { min-height: 190px; padding: 20px; gap: 8px; }
+    .featured-card .featured-description { color: var(--neutral-700); font-size: .84rem; line-height: 1.55; }
+    .featured-card .featured-cta { padding-top: 5px; }
+    .area-shortcut { min-height: 70px; }
+    .area-shortcut span { font-size: .8rem; }
     .free-listing-banner { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 22px 24px; margin: 0 0 24px; background: linear-gradient(115deg, #172033 0%, #174f78 100%); border: 1px solid #174f78; border-left: 6px solid var(--brand-red); border-radius: var(--radius-lg); color: #fff; box-shadow: var(--shadow-md); }
     .free-listing-copy { max-width: 760px; }
     .free-listing-kicker { display: inline-block; margin-bottom: 6px; color: #ffd8dc; font-size: .75rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
@@ -1550,10 +1558,20 @@
         <div class="homepage-section-heading">
           <div>
             <h2 id="categoryShortcutsHeading">Browse by category</h2>
-            <p>Choose a service to narrow down the directory.</p>
+            <p>Explore the types of animal businesses and services listed with SAIS.</p>
           </div>
         </div>
         <div id="categoryShortcuts" class="category-shortcuts" aria-label="Popular business categories"></div>
+      </section>
+
+      <section id="areaShortcutsSection" class="homepage-section" aria-labelledby="areaShortcutsHeading">
+        <div class="homepage-section-heading">
+          <div>
+            <h2 id="areaShortcutsHeading">Explore businesses by area</h2>
+            <p>Find animal services in towns and areas across Somerset.</p>
+          </div>
+        </div>
+        <div id="areaShortcuts" class="area-shortcuts" aria-label="Browse businesses by town or area"></div>
       </section>
     </div>
 
@@ -2150,6 +2168,14 @@
         location.className = 'featured-location';
         location.textContent = '📍 ' + getLocation(b);
 
+        var descriptionText = getDescription(b);
+        if (descriptionText) {
+          var description = document.createElement('span');
+          description.className = 'featured-description';
+          description.textContent = descriptionText.length > 150 ? descriptionText.slice(0, 147).trim() + '…' : descriptionText;
+          link.appendChild(description);
+        }
+
         var cta = document.createElement('span');
         cta.className = 'featured-cta';
         cta.textContent = 'View business profile →';
@@ -2178,7 +2204,12 @@
       var allCategoriesButton = document.createElement('button');
       allCategoriesButton.type = 'button';
       allCategoriesButton.className = 'category-shortcut category-shortcut-all';
-      allCategoriesButton.textContent = 'All categories';
+      var allTitle = document.createElement('strong');
+      allTitle.textContent = 'All categories';
+      var allHint = document.createElement('span');
+      allHint.textContent = 'View every listed service';
+      allCategoriesButton.appendChild(allTitle);
+      allCategoriesButton.appendChild(allHint);
       allCategoriesButton.setAttribute('aria-label', 'Show all categories and businesses');
       allCategoriesButton.addEventListener('click', function() {
         searchInput.value = '';
@@ -2194,8 +2225,13 @@
         var button = document.createElement('button');
         button.type = 'button';
         button.className = 'category-shortcut';
-        button.textContent = category;
-        button.setAttribute('aria-label', 'Show businesses in ' + category);
+        var title = document.createElement('strong');
+        title.textContent = category;
+        var hint = document.createElement('span');
+        hint.textContent = describeCategory(category);
+        button.appendChild(title);
+        button.appendChild(hint);
+        button.setAttribute('aria-label', 'Show businesses in ' + category + '. ' + describeCategory(category));
         button.addEventListener('click', function() {
           searchInput.value = '';
           locationFilter.value = '';
@@ -2208,6 +2244,62 @@
       });
 
       document.getElementById('categoryShortcutsSection').hidden = topCategories.length === 0;
+
+      // Area shortcuts use the actual town/area values already in the directory.
+      var areaCounts = {};
+      allBusinesses.forEach(function(b) {
+        var area = getLocation(b);
+        if (area && area !== 'Somerset') areaCounts[area] = (areaCounts[area] || 0) + 1;
+      });
+      var topAreas = Object.keys(areaCounts).sort(function(a, b) {
+        return areaCounts[b] - areaCounts[a] || a.localeCompare(b);
+      }).slice(0, 10);
+      var areaShortcuts = document.getElementById('areaShortcuts');
+      areaShortcuts.innerHTML = '';
+      topAreas.forEach(function(area) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'area-shortcut';
+        var title = document.createElement('strong');
+        title.textContent = area;
+        var hint = document.createElement('span');
+        hint.textContent = areaCounts[area] + (areaCounts[area] === 1 ? ' listed business' : ' listed businesses');
+        button.appendChild(title);
+        button.appendChild(hint);
+        button.setAttribute('aria-label', 'Show businesses in ' + area);
+        button.addEventListener('click', function() {
+          searchInput.value = '';
+          categoryFilter.value = '';
+          locationFilter.value = area;
+          currentPage = 1;
+          filterData();
+          directoryGrid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        areaShortcuts.appendChild(button);
+      });
+      document.getElementById('areaShortcutsSection').hidden = topAreas.length === 0;
+    }
+
+    function describeCategory(category) {
+      var value = String(category || '').toLowerCase();
+      var descriptions = [
+        [/vet|veterinary/, 'Veterinary practices and animal healthcare.'],
+        [/groom/, 'Coat care, grooming and related services.'],
+        [/walk/, 'Dog walking and exercise services.'],
+        [/train|behaviour/, 'Training, behaviour support and guidance.'],
+        [/board|kennel|cattery|daycare|day care/, 'Boarding, daycare and animal accommodation.'],
+        [/sit|drop.?in|home visit/, 'Pet sitting and care in your home.'],
+        [/shop|retail|suppl/, 'Animal supplies, products and specialist shops.'],
+        [/therap|physio|massage|holistic/, 'Therapy, rehabilitation and wellbeing services.'],
+        [/photo|photograph/, 'Professional animal photography.'],
+        [/rescue|rehom|welfare|charit/, 'Animal rescue, rehoming and support organisations.'],
+        [/equine|horse/, 'Horse and equine-related services.'],
+        [/farm|livestock/, 'Farm and livestock services.']
+      ];
+      for (var i = 0; i < descriptions.length; i++) {
+        if (descriptions[i][0].test(value)) return descriptions[i][1];
+      }
+      return 'Discover local businesses offering ' + category.toLowerCase() + ' services.';
     }
 
     function populateFilters() {
@@ -2383,12 +2475,9 @@
       if (categoryFilter.value) parts.push('Category: ' + categoryFilter.options[categoryFilter.selectedIndex].text);
       if (locationFilter.value) parts.push('Location: ' + locationFilter.options[locationFilter.selectedIndex].text);
 
-      if (total) {
-        searchResultsStatus.textContent = 'Showing ' + start + '–' + end + ' of ' + total + ' ' + (total === 1 ? 'business' : 'businesses') +
-          (parts.length ? ' · ' + parts.join(' · ') : '');
-      } else {
-        searchResultsStatus.textContent = '';
-      }
+      // Keep the status useful for screen readers and active filters without
+      // displaying the page-range / total-business counter on the public page.
+      searchResultsStatus.textContent = parts.join(' · ');
     }
 
     function getSearchableServices(b) {
