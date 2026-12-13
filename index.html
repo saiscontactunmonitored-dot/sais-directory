@@ -329,9 +329,36 @@
 
     .filters-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 12px;
+      align-items: end;
     }
+
+    .filter-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .filter-label {
+      color: var(--neutral-700);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .empty-state-suggestions {
+      max-width: 520px;
+      margin: 10px auto 0;
+      color: var(--neutral-500);
+      font-size: 0.88rem;
+      line-height: 1.7;
+      text-align: left;
+    }
+
+    .empty-state-suggestions li { margin-left: 20px; }
+    .empty-state-action { margin-top: 16px; }
 
     select {
       width: 100%;
@@ -538,12 +565,18 @@
     .search-results-status { margin-top: 12px; min-height: 1.3em; }
 
     .card-category {
-      font-size: 0.72rem;
+      display: inline-flex;
+      align-self: flex-start;
+      max-width: 100%;
+      padding: 4px 8px;
+      border-radius: 5px;
+      background: var(--brand-red-light);
+      font-size: 0.7rem;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
-      font-weight: 700;
+      letter-spacing: 0.06em;
+      font-weight: 800;
       color: var(--brand-red);
-      margin-bottom: 6px;
+      margin-bottom: 9px;
     }
 
     .card-title {
@@ -1462,15 +1495,29 @@
         <p id="searchHelp" class="search-help">Try a business name, animal service (such as grooming or boarding), category or town.</p>
         
         <div class="filters-grid">
-          <label class="visually-hidden" for="categoryFilter">Filter by business category</label>
-          <select id="categoryFilter" aria-label="Filter by business category">
-            <option value="">All Categories</option>
-          </select>
+          <div class="filter-field">
+            <label class="filter-label" for="categoryFilter">Business category</label>
+            <select id="categoryFilter" aria-label="Filter by business category">
+              <option value="">All categories</option>
+            </select>
+          </div>
 
-          <label class="visually-hidden" for="locationFilter">Filter by location</label>
-          <select id="locationFilter" aria-label="Filter by location">
-            <option value="">All Locations</option>
-          </select>
+          <div class="filter-field">
+            <label class="filter-label" for="locationFilter">Town or area</label>
+            <select id="locationFilter" aria-label="Filter by town or area">
+              <option value="">All locations</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label class="filter-label" for="sortFilter">Sort results</label>
+            <select id="sortFilter" aria-label="Sort search results">
+              <option value="relevance">Best match</option>
+              <option value="name">Business name A–Z</option>
+              <option value="location">Location A–Z</option>
+              <option value="category">Category A–Z</option>
+            </select>
+          </div>
 
           <button id="clearButton" class="clear-button" type="button">Clear Filters</button>
         </div>
@@ -1522,12 +1569,19 @@
       <p id="errorMessage">Please refresh or try again shortly.</p>
     </div>
 
-    <div id="emptyState" class="state-container" style="display: none;">
+    <div id="emptyState" class="state-container" style="display: none;" aria-live="polite">
       <div class="placeholder">🔎</div>
-      <h2>No listings found</h2>
-      <p>Try adjusting your search terms or clearing your filter criteria.</p>
+      <h2>No matching businesses found</h2>
+      <p id="emptyStateMessage">Try a different search or adjust your filters.</p>
+      <ul class="empty-state-suggestions">
+        <li>Check the spelling or try a shorter search term.</li>
+        <li>Try a broader service, category or nearby town.</li>
+        <li>Remove one of the filters to widen your results.</li>
+      </ul>
+      <button id="emptyStateClear" class="clear-button empty-state-action" type="button">Clear search and filters</button>
     </div>
 
+    <p id="searchResultsStatus" class="search-results-status" role="status" aria-live="polite"></p>
     <div id="directoryGrid" class="directory-grid" style="display: none;"></div>
 
     <div id="pagination" class="pagination-container" style="display: none;">
@@ -1657,6 +1711,9 @@
     var loadingState = document.getElementById('loadingState');
     var errorState = document.getElementById('errorState');
     var emptyState = document.getElementById('emptyState');
+    var emptyStateMessage = document.getElementById('emptyStateMessage');
+    var emptyStateClear = document.getElementById('emptyStateClear');
+    var searchResultsStatus = document.getElementById('searchResultsStatus');
     var errorMessage = document.getElementById('errorMessage');
     var directoryGrid = document.getElementById('directoryGrid');
     
@@ -1668,6 +1725,7 @@
     var searchInput = document.getElementById('search');
     var categoryFilter = document.getElementById('categoryFilter');
     var locationFilter = document.getElementById('locationFilter');
+    var sortFilter = document.getElementById('sortFilter');
     var clearButton = document.getElementById('clearButton');
 
     var businessModal = document.getElementById('businessModal');
@@ -2166,7 +2224,7 @@
       var sortedCategories = Array.from(categories).sort();
       var sortedLocations = Array.from(locations).sort();
 
-      categoryFilter.innerHTML = '<option value="">All Categories</option>';
+      categoryFilter.innerHTML = '<option value="">All categories</option>';
       sortedCategories.forEach(function(cat) {
         var opt = document.createElement('option');
         opt.value = cat;
@@ -2174,7 +2232,7 @@
         categoryFilter.appendChild(opt);
       });
 
-      locationFilter.innerHTML = '<option value="">All Locations</option>';
+      locationFilter.innerHTML = '<option value="">All locations</option>';
       sortedLocations.forEach(function(loc) {
         var opt = document.createElement('option');
         opt.value = loc;
@@ -2200,6 +2258,15 @@
       locationFilter.addEventListener('change', function() {
         currentPage = 1;
         filterData();
+      });
+
+      sortFilter.addEventListener('change', function() {
+        currentPage = 1;
+        filterData();
+      });
+
+      emptyStateClear.addEventListener('click', function() {
+        clearButton.click();
       });
 
       clearButton.addEventListener('click', function() {
@@ -2257,7 +2324,71 @@
         return matchesSearch && matchesCat && matchesLoc;
       });
 
+      applyResultSorting(query);
       renderGrid();
+    }
+
+    // Sorting is applied only to the filtered in-memory results; the source
+    // records, business IDs and permanent business-page URLs are never changed.
+    function applyResultSorting(query) {
+      var sortMode = sortFilter.value || 'relevance';
+      var collator = new Intl.Collator('en-GB', { sensitivity: 'base', numeric: true });
+
+      if (sortMode === 'name') {
+        filteredBusinesses.sort(function(a, b) {
+          return collator.compare(getName(a), getName(b));
+        });
+      } else if (sortMode === 'location') {
+        filteredBusinesses.sort(function(a, b) {
+          return collator.compare(getLocation(a), getLocation(b)) || collator.compare(getName(a), getName(b));
+        });
+      } else if (sortMode === 'category') {
+        filteredBusinesses.sort(function(a, b) {
+          return collator.compare(getCategory(a), getCategory(b)) || collator.compare(getName(a), getName(b));
+        });
+      } else if (query) {
+        filteredBusinesses.sort(function(a, b) {
+          return getSearchRelevance(b, query) - getSearchRelevance(a, query) ||
+            collator.compare(getName(a), getName(b));
+        });
+      }
+    }
+
+    function getSearchRelevance(b, query) {
+      var name = getName(b).toLowerCase();
+      var category = getCategory(b).toLowerCase();
+      var location = getLocation(b).toLowerCase();
+      var address = getAddress(b).toLowerCase();
+      var services = getSearchableServices(b);
+      var description = getDescription(b).toLowerCase();
+
+      if (name === query) return 100;
+      if (name.indexOf(query) === 0) return 80;
+      if (name.indexOf(query) !== -1) return 65;
+      if (category.indexOf(query) !== -1) return 50;
+      if (services.indexOf(query) !== -1) return 40;
+      if (location.indexOf(query) !== -1 || address.indexOf(query) !== -1) return 30;
+      if (description.indexOf(query) !== -1) return 20;
+      return 0;
+    }
+
+    function updateSearchResultsStatus() {
+      var total = filteredBusinesses.length;
+      var start = total ? ((currentPage - 1) * pageSize) + 1 : 0;
+      var end = Math.min(currentPage * pageSize, total);
+      var parts = [];
+      var queryText = searchInput.value.trim();
+
+      if (queryText) parts.push('Search: “' + queryText + '”');
+      if (categoryFilter.value) parts.push('Category: ' + categoryFilter.options[categoryFilter.selectedIndex].text);
+      if (locationFilter.value) parts.push('Location: ' + locationFilter.options[locationFilter.selectedIndex].text);
+
+      if (total) {
+        searchResultsStatus.textContent = 'Showing ' + start + '–' + end + ' of ' + total + ' ' + (total === 1 ? 'business' : 'businesses') +
+          (parts.length ? ' · ' + parts.join(' · ') : '');
+      } else {
+        searchResultsStatus.textContent = '';
+      }
     }
 
     function getSearchableServices(b) {
@@ -2275,6 +2406,17 @@
       if (filteredBusinesses.length === 0) {
         directoryGrid.style.display = 'none';
         pagination.style.display = 'none';
+        searchResultsStatus.textContent = '';
+        var queryText = searchInput.value.trim();
+        var selectedCategoryText = categoryFilter.value ? categoryFilter.options[categoryFilter.selectedIndex].text : '';
+        var selectedLocationText = locationFilter.value ? locationFilter.options[locationFilter.selectedIndex].text : '';
+        var reasons = [];
+        if (queryText) reasons.push('“' + queryText + '”');
+        if (selectedCategoryText) reasons.push(selectedCategoryText);
+        if (selectedLocationText) reasons.push(selectedLocationText);
+        emptyStateMessage.textContent = reasons.length
+          ? 'There are no current listings matching ' + reasons.join(' · ') + '. Try one of the suggestions below or clear your filters.'
+          : 'There are no listings to show right now. Please try again shortly.';
         emptyState.style.display = 'block';
         return;
       }
@@ -2289,6 +2431,7 @@
       var start = (currentPage - 1) * pageSize;
       var end = start + pageSize;
       var pageItems = filteredBusinesses.slice(start, end);
+      updateSearchResultsStatus();
 
       pageItems.forEach(function(b) {
         var card = document.createElement('a');
